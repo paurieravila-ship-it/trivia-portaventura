@@ -739,7 +739,7 @@ function renderGame(){const g=$('#game');
   if(!pLoaded){g.innerHTML='<p class="mut">'+(slow?'Encara no s\'ha pogut connectar amb el joc. Revisa la connexió (a la cua de vegades costa).':'Carregant el joc…')+'</p>';return}
   const me=players[uid];
   if(!me&&!pServer){g.innerHTML='<p class="mut">Comprovant si ja estàs apuntat…</p>';return}
-  if(!me){if(!$('#jname'))g.innerHTML=instHtml()+'<div class="card join"><h3>Com et dius?</h3><p class="mut">El nom que veuran els altres al rànquing. Si ja havies entrat abans, posa exactament el mateix nom i recuperaràs el teu jugador.</p><form id="jf"><label for="jname" class="mut">Nom o sobrenom</label><input id="jname" maxlength="24" autocomplete="nickname" required><button class="btn" type="submit">Entra al joc</button></form></div>';return}
+  if(!me){if(!$('#jname'))g.innerHTML=instHtml()+(pIds().length?'<div class="card join"><h3>Ja havies entrat?</h3><p class="mut">Toca el teu nom i continuaràs amb els teus punts.</p><div class="row who">'+pIds().slice().sort((a,b)=>pname(a).localeCompare(pname(b))).map(p=>'<button class="btn ghost" data-me="'+esc(p)+'">'+esc(pname(p))+'</button>').join('')+'</div></div>':'')+'<div class="card join"><h3>'+(pIds().length?'Ets nou?':'Com et dius?')+'</h3><p class="mut">El nom que veuran els altres al rànquing.</p><form id="jf"><label for="jname" class="mut">Nom o sobrenom</label><input id="jname" maxlength="24" autocomplete="nickname" required><button class="btn" type="submit">Entra al joc</button></form></div>';return}
   if(play){const z=ZM[play];if(!z||!isOpen(z)||done(uid,z)){stopPlay()}else{renderPlay(z);return}}
   shownQ=null;
   const open=QZ.filter(isOpen).sort((a,b)=>st.open[a.id]-st.open[b.id]);
@@ -827,6 +827,7 @@ function autoCheck(){if(!autoOn||!key||!stLoaded||!pServer)return;const ids=pIds
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='instok'){hideInst=true;ls.set('tc-inst','1');renderGame();return}
   if(t.id==='instbtn'&&deferred){deferred.prompt();deferred=null;return}
+  if(t.dataset.me&&players[t.dataset.me]){ls.set('tc-uid',t.dataset.me);location.reload();return}
   if(t.dataset.play){play=t.dataset.play;shownQ=null;renderGame();scrollTo({top:$('#joc').offsetTop-60});return}
   if(t.dataset.ans!==undefined&&play){const z=ZM[play];answer(z,curQ(z),+t.dataset.ans);return}
   if(t.id==='pause'){stopPlay();renderGame();return}
