@@ -695,7 +695,7 @@ const BEER='<svg class="beer" viewBox="0 0 64 64" aria-label="Líder"><path d="M
 const PH='<svg viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120 C60 120 70 30 130 30 S200 120 250 100 S320 20 360 25 S400 80 400 80" fill="none" stroke="#ffc23c" stroke-width="8" stroke-linecap="round"/><g stroke="#fff" stroke-opacity=".4" stroke-width="5"><line x1="130" y1="34" x2="130" y2="140"/><line x1="250" y1="104" x2="250" y2="140"/><line x1="360" y1="29" x2="360" y2="140"/></g></svg>';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-let db=null,uid=ls.get('tc-uid'),players={},pLoaded=false,pServer=false,st={open:{},rev:{},sol:{}},stLoaded=false,photos={},key=null,slow=false,confirmReset=false,noCfg=false;
+let gal=[],galLoaded=false,db=null,uid=ls.get('tc-uid'),players={},pLoaded=false,pServer=false,st={open:{},rev:{},sol:{}},stLoaded=false,photos={},key=null,slow=false,confirmReset=false,noCfg=false;
 if(!uid){uid='p'+crypto.getRandomValues(new Uint32Array(2)).join('');ls.set('tc-uid',uid)}
 const mine={}; // respostes pròpies pendents de confirmar
 const pending=new Set(),seen=new Set();
@@ -710,7 +710,7 @@ let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const b=$('#instbtn');if(b)b.hidden=false});
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>{const up=()=>r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()});setInterval(up,300000)}).catch(()=>{})}
 
-function route(){const h=(location.hash||'#joc').slice(1);const t=['joc','ranking','regles','admin'].includes(h)?h:'joc';
+function route(){const h=(location.hash||'#joc').slice(1);const t=['joc','ranking','fotos','regles','admin'].includes(h)?h:'joc';
   for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==t;
   for(const a of document.querySelectorAll('nav a'))a.dataset.t===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   if(t==='admin')renderAdmin()}
@@ -731,7 +731,7 @@ function photo(z,cls){if(z.ph&&!st.rev[z.id])return '<div class="ph veil '+(cls|
   return '<div class="ph '+(cls||'')+'">'+PH+'</div>'}
 
 // ---------- vista de joc ----------
-function render(){renderGame();renderRank();renderAdmin()}
+function render(){renderGame();renderRank();renderAdmin();renderGal()}
 function instHtml(){if(hideInst)return '';return document.getElementById('inst').innerHTML.replace('id="instbtn" hidden','id="instbtn"'+(deferred?'':' hidden'))}
 
 function renderGame(){const g=$('#game');
@@ -861,8 +861,27 @@ if(!firebaseConfig){noCfg=true;render()}else{
     const srv=(p[uid]&&p[uid].ans)||{};for(const q in mine)if(srv[q])delete mine[q];
     pLoaded=true;if(!s.metadata.fromCache){pServer=true;clearTimeout(timer);slow=false}render();autoCheck()},()=>{slow=true;render()});
   onSnapshot(doc(db,'game','state'),s=>{const d=s.exists()?s.data():{};st={open:{...(d.open||{})},rev:{...(d.rev||{})},sol:{...(d.sol||{})}};stLoaded=true;render();autoCheck()},()=>{});
+  onSnapshot(collection(db,'gallery'),s=>{const g=[];s.forEach(d=>{const v=d.data();if(v&&typeof v.img==='string'&&v.img.startsWith('data:image/'))g.push({id:d.id,...v})});gal=g.sort((x,y)=>(y.t||0)-(x.t||0));galLoaded=true;renderGal()},()=>{});
   onSnapshot(collection(db,'photos'),s=>{const p={};s.forEach(d=>{const v=d.data();if(v&&typeof v.img==='string'&&v.img.startsWith('data:image/'))p[d.id]=v.img});photos=p;render()},()=>{});
 }
 
 // accés amagat al panell: 5 tocs seguits al títol
 {let n=0,t=0;document.querySelector('header h1').addEventListener('click',()=>{const now=Date.now();n=now-t<800?n+1:1;t=now;if(n>=5){n=0;location.hash='#admin'}})}
+
+// ---------- galeria ----------
+
+function renderGal(){const el=$('#gal');if(!el)return;if(!galLoaded){el.innerHTML='<p class="mut">Carregant…</p>';return}
+  if(!gal.length){el.innerHTML='<p class="mut">Encara no hi ha fotos. Penja la primera!</p>';return}
+  el.innerHTML=gal.map(g=>'<figure><img src="'+esc(g.img)+'" alt="Foto de '+esc(g.name||'')+'" loading="lazy" data-big="'+esc(g.id)+'">'+((g.by===uid||key)?'<button class="del" data-delg="'+esc(g.id)+'" aria-label="Esborra la foto">×</button>':'')+'<figcaption>'+esc(g.name||'')+'</figcaption></figure>').join('')}
+async function shrinkImg(file,max=1400,lim=650000){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
+  let w=img.naturalWidth,h=img.naturalHeight;const m=max/Math.max(w,h);if(m<1){w=Math.round(w*m);h=Math.round(h*m)}
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+  let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>lim&&q>.35){q-=.08;d=c.toDataURL('image/jpeg',q)}
+  if(d.length>lim){c.width=Math.round(w*.7);c.height=Math.round(h*.7);c.getContext('2d').drawImage(img,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',.7)}return d}finally{URL.revokeObjectURL(url)}}
+document.addEventListener('click',async e=>{const im=e.target.closest('[data-big]');if(im){const d=$('#lb');d.querySelector('img').src=im.src;d.showModal();return}
+  if(e.target.id==='lb'||e.target.closest('#lb')){$('#lb').close();return}
+  const b=e.target.closest('[data-delg]');if(b){if(!confirm('Vols esborrar aquesta foto?'))return;try{await deleteDoc(doc(db,'gallery',b.dataset.delg));toast('Foto esborrada')}catch(err){fail()}}});
+document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='gup'||!t.files||!t.files[0])return;
+  if(!players[uid]){toast('Primer tria qui ets a «Preguntes»');t.value='';return}
+  toast('Pujant la foto…');try{const d=await shrinkImg(t.files[0]);const id='g'+Date.now()+crypto.getRandomValues(new Uint32Array(1))[0];
+    await setDoc(doc(db,'gallery',id),{img:d,by:uid,name:pname(uid),t:Date.now()});toast('Foto penjada!')}catch(err){toast('No s\'ha pogut penjar la foto')}t.value=''});

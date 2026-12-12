@@ -113,6 +113,7 @@ textarea{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:
 footer{background:var(--ink);color:var(--bg);text-align:center;padding:22px 16px calc(22px + env(safe-area-inset-bottom));font-weight:700}
 footer b{color:var(--sun);font-family:"Baloo 2";font-size:20px}
 @media(prefers-reduced-motion:no-preference){.car{animation:ride 9s linear infinite}@keyframes ride{from{offset-distance:0%}to{offset-distance:100%}}}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-top:14px}.gal figure{margin:0;position:relative}.gal img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px;display:block;cursor:zoom-in;background:var(--line)}.gal figcaption{font-size:13px;color:var(--mut);margin-top:4px;font-weight:700}.gal .del{position:absolute;top:6px;right:6px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:20px;cursor:pointer}#lb{border:0;padding:0;background:transparent;max-width:100vw;max-height:100vh}#lb::backdrop{background:rgba(0,0,0,.9)}#lb img{max-width:100vw;max-height:92vh;display:block;margin:auto;border-radius:8px}.btn.up{display:inline-flex;align-items:center;gap:6px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -136,6 +137,7 @@ footer b{color:var(--sun);font-family:"Baloo 2";font-size:20px}
 <nav aria-label="Seccions">
   <a href="#joc" data-t="joc">Preguntes</a>
   <a href="#ranking" data-t="ranking">Rànquing</a>
+  <a href="#fotos" data-t="fotos">Fotos</a>
   <a href="#regles" data-t="regles">Regles</a>
   
 </nav>
@@ -145,6 +147,11 @@ footer b{color:var(--sun);font-family:"Baloo 2";font-size:20px}
     <h2>Rànquing global</h2>
     <div class="prize"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M14 16h30v38a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="#f5a524"/><path d="M44 24h6a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-6v-6h5a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-5z" fill="#2a1712"/><path d="M12 18c0-6 6-10 11-8 3-4 10-4 13 0 5-2 11 2 9 8z" fill="#fff"/><rect x="20" y="26" width="4" height="24" rx="2" fill="#fff" opacity=".5"/></svg><div>Premi final: qui tingui més punts en acabar el cap de setmana s'emporta una cervesa pagada.</div></div>
     <div id="rank"><p class="mut">Carregant…</p></div>
+  </section>
+  <section id="fotos" hidden>
+    <h2>Fotos del cap de setmana</h2>
+    <div class="card"><label class="btn up">📷 Penja una foto<input type="file" accept="image/*" id="gup" hidden></label><p class="mut" style="margin:10px 0 0">Les veu tot el grup. Pots esborrar les que hagis penjat tu.</p></div>
+    <div id="gal" class="gal"><p class="mut">Carregant…</p></div>
   </section>
   <section id="regles" hidden>
     <h2>Com es juga</h2><div class="inst"><h3>Instal·la-la al mòbil</h3><ul><li><b>iPhone:</b> obre l'enllaç a Safari, prem el botó Compartir i tria «Afegeix a la pantalla d'inici».</li><li><b>Android:</b> obre l'enllaç a Chrome, prem el menú ⋮ i tria «Instal·la l'aplicació» o «Afegeix a la pantalla d'inici».</li><li>Si l'has obert des de WhatsApp, primer tria «Obre al navegador».</li><li><b>Important:</b> un cop instal·lada, juga sempre des de la icona, que és on queda guardat el teu jugador.</li></ul></div>
@@ -165,6 +172,7 @@ footer b{color:var(--sun);font-family:"Baloo 2";font-size:20px}
   <section id="admin" hidden><div id="adm"></div></section>
 </main>
 <footer><span class="bm">Desenvolupat per</span><a class="bmcard" href="https://bitamida.com" target="_blank" rel="noopener"><img src="bitamida.png" alt="bitamida" width="234" height="40"></a><br><small>App no oficial, feta entre amics. No té cap relació amb PortAventura World.</small></footer>
+<dialog id="lb"><img alt=""></dialog>
 <div id="toast" role="status"></div>
 <template id="inst"><div class="inst"><h3>Instal·la-la al mòbil</h3><ul><li><b>iPhone:</b> obre l'enllaç a Safari, prem el botó Compartir i tria «Afegeix a la pantalla d'inici».</li><li><b>Android:</b> obre l'enllaç a Chrome, prem el menú ⋮ i tria «Instal·la l'aplicació» o «Afegeix a la pantalla d'inici».</li><li>Si l'has obert des de WhatsApp, primer tria «Obre al navegador».</li><li><b>Important:</b> un cop instal·lada, juga sempre des de la icona, que és on queda guardat el teu jugador.</li></ul><div class="row"><button class="btn" id="instbtn" hidden>Instal·la ara</button><button class="btn ghost" id="instok">Fet, amaga-ho</button></div></div></template>
 <script type="module" src="app.js"></script>
