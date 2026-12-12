@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#e8442e">
+<meta name="theme-color" content="#2b3990">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -15,7 +15,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff7ec,#1b1210);--ink:light-dark(#2a1712,#fbefe6);--card:light-dark(#ffffff,#2a1d19);--line:light-dark(#f0dccb,#4a342d);--mut:light-dark(#7a5b50,#c9ab9e);--red:#e8442e;--redk:light-dark(#c4321f,#ff7a63);--teal:light-dark(#0b8a83,#3cc9bf);--tealbg:light-dark(#dcf5f2,#123a37);--sun:#ffc23c;--bad:light-dark(#fde3df,#4a1e18)}
+:root{color-scheme:light dark;--bg:light-dark(#fff8ec,#0e1330);--ink:light-dark(#1d2766,#eef1ff);--card:light-dark(#ffffff,#1a2150);--line:light-dark(#e7e2ef,#2f3870);--mut:light-dark(#5b6392,#aab3dc);--red:#2b3990;--redk:light-dark(#d1432a,#ff7a63);--teal:light-dark(#2f7fd8,#6fb0ec);--tealbg:light-dark(#e2effc,#14294f);--sun:#f2b83c;--bad:light-dark(#fde3df,#4a1e18)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
@@ -29,7 +29,7 @@ header p{margin:4px 0 0;font-weight:700;max-width:34em;opacity:.95}
 .coaster{display:block;width:100%;height:120px;margin-top:-6px}
 nav{position:sticky;top:0;z-index:5;background:var(--ink);display:flex;gap:4px;padding:6px max(10px,calc((100% - 1000px)/2 + 10px));overflow-x:auto}
 nav a{flex:none;color:var(--bg);text-decoration:none;font-weight:800;padding:10px 16px;border-radius:999px;min-height:44px;display:flex;align-items:center}
-nav a[aria-current=page]{background:var(--sun);color:#2a1712}
+nav a[aria-current=page]{background:var(--sun);color:#1d2766}
 main{max-width:1000px;margin:0 auto;padding:20px 16px 40px}
 section[hidden]{display:none}
 .card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
@@ -64,14 +64,14 @@ h3{font-size:22px}
 .bar i{display:block;height:100%;background:var(--teal);border-radius:5px}
 .rk:first-child .bar i{background:var(--sun)}
 .beer{width:26px;height:26px;flex:none}
-.prize{display:flex;gap:16px;align-items:center;background:var(--sun);color:#2a1712;border-radius:18px;padding:16px 18px;margin-bottom:18px;font-weight:800}
+.prize{display:flex;gap:16px;align-items:center;background:var(--sun);color:#1d2766;border-radius:18px;padding:16px 18px;margin-bottom:18px;font-weight:800}
 .prize svg{width:56px;height:56px;flex:none}
 ol.rules{padding-inline-start:22px;margin:0}ol.rules li{margin-bottom:10px}
 .ride{margin-bottom:22px}
 .rh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}
 .aq{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
 .chip{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--line);white-space:nowrap}
-.chip.open{background:var(--sun);color:#2a1712}.chip.done{background:var(--teal);color:#fff}
+.chip.open{background:var(--sun);color:#1d2766}.chip.done{background:var(--teal);color:#fff}
 .aq .btn{padding:8px 16px;font-size:14px}
 .sw{display:flex;gap:10px;align-items:center;font-weight:700;min-height:44px}
 .sw input{width:22px;height:22px;accent-color:var(--red)}
@@ -81,13 +81,13 @@ ol.rules{padding-inline-start:22px;margin:0}ol.rules li{margin-bottom:10px}
 .see{margin-top:8px;padding:10px 12px;border-radius:12px;background:var(--bg);font-size:15px}.see div{padding:3px 0}.see .c{color:var(--teal);font-weight:800}
 .inst{background:var(--tealbg);border-radius:18px;padding:16px 18px;margin-bottom:16px}.inst h3{margin-bottom:6px}.inst ul{margin:6px 0 10px;padding-inline-start:20px}
 .adm-in input{width:100%;font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:10px 0}
-.badge{display:inline-block;background:var(--sun);color:#2a1712;font-weight:800;border-radius:999px;padding:4px 12px;font-size:14px;margin-bottom:8px}
+.badge{display:inline-block;background:var(--sun);color:#1d2766;font-weight:800;border-radius:999px;padding:4px 12px;font-size:14px;margin-bottom:8px}
 footer .bmlogo{width:84px;height:48px;display:inline-block;margin-bottom:4px}footer small{display:block;margin-top:6px;font-weight:400;opacity:.8;font-size:13px}
-.ph{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#e8442e,#ff8a3c);margin-bottom:12px}
+.ph{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#2b3990,#6fb0ec);margin-bottom:12px}
 .ph svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:65%}
 .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .ph.sm{aspect-ratio:3/1}
-.ph.veil{background:linear-gradient(160deg,#2a1712,#5a2a1f)}.vl{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:#fff;font-weight:800;text-align:center;padding:16px}.vl svg{position:static;width:40px;height:40px}.veil>svg{opacity:.35}
+.ph.veil{background:linear-gradient(160deg,#141a45,#2b3990)}.vl{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:8px;color:#fff;font-weight:800;text-align:center;padding:16px}.vl svg{position:static;width:40px;height:40px}.veil>svg{opacity:.35}
 .ph.ride{aspect-ratio:auto;border:6px solid #fff;box-shadow:0 0 0 2px var(--line)}.ph.ride:not(.th) img{position:static;display:block;height:auto}
 .ph.ride.th{aspect-ratio:16/9;border-width:2px}
 .rl{position:absolute;left:10px;bottom:10px;background:var(--red);color:#fff;font-family:"Baloo 2",sans-serif;font-weight:800;font-size:20px;line-height:1;padding:8px 12px 6px;border-radius:8px;border:3px solid #fff;transform:rotate(-3deg);box-shadow:0 2px 8px rgba(0,0,0,.4)}
@@ -126,10 +126,10 @@ footer b{color:var(--sun);font-family:"Baloo 2";font-size:20px}
     <g stroke="#ffffff" stroke-opacity=".35" stroke-width="4">
       <line x1="120" y1="40" x2="120" y2="120"/><line x1="230" y1="78" x2="230" y2="120"/><line x1="420" y1="22" x2="420" y2="120"/><line x1="560" y1="70" x2="560" y2="120"/><line x1="690" y1="50" x2="690" y2="120"/><line x1="820" y1="30" x2="820" y2="120"/><line x1="930" y1="80" x2="930" y2="120"/>
     </g>
-    <path id="trk" d="M-20 100 C60 100 80 38 120 38 S200 82 240 80 S360 18 420 20 S520 96 600 84 C650 76 640 30 690 30 C740 30 740 84 690 84 C650 84 700 40 760 34 S860 28 900 70 S990 96 1030 96" fill="none" stroke="#ffc23c" stroke-width="6" stroke-linecap="round"/>
-    <path d="M-20 100 C60 100 80 38 120 38 S200 82 240 80 S360 18 420 20 S520 96 600 84 C650 76 640 30 690 30 C740 30 740 84 690 84 C650 84 700 40 760 34 S860 28 900 70 S990 96 1030 96" fill="none" stroke="#2a1712" stroke-width="2" stroke-dasharray="2 10" transform="translate(0 5)"/>
+    <path id="trk" d="M-20 100 C60 100 80 38 120 38 S200 82 240 80 S360 18 420 20 S520 96 600 84 C650 76 640 30 690 30 C740 30 740 84 690 84 C650 84 700 40 760 34 S860 28 900 70 S990 96 1030 96" fill="none" stroke="#f2b83c" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-20 100 C60 100 80 38 120 38 S200 82 240 80 S360 18 420 20 S520 96 600 84 C650 76 640 30 690 30 C740 30 740 84 690 84 C650 84 700 40 760 34 S860 28 900 70 S990 96 1030 96" fill="none" stroke="#1d2766" stroke-width="2" stroke-dasharray="2 10" transform="translate(0 5)"/>
     <g class="car" style="offset-path:path('M-20 100 C60 100 80 38 120 38 S200 82 240 80 S360 18 420 20 S520 96 600 84 C650 76 640 30 690 30 C740 30 740 84 690 84 C650 84 700 40 760 34 S860 28 900 70 S990 96 1030 96');offset-rotate:auto">
-      <rect x="-22" y="-14" width="44" height="14" rx="5" fill="#0b8a83"/><circle cx="-12" cy="2" r="4" fill="#2a1712"/><circle cx="12" cy="2" r="4" fill="#2a1712"/><circle cx="-8" cy="-18" r="5" fill="#fff"/><circle cx="8" cy="-18" r="5" fill="#fff"/>
+      <rect x="-22" y="-14" width="44" height="14" rx="5" fill="#e5502a"/><circle cx="-12" cy="2" r="4" fill="#1d2766"/><circle cx="12" cy="2" r="4" fill="#1d2766"/><circle cx="-8" cy="-18" r="5" fill="#fff"/><circle cx="8" cy="-18" r="5" fill="#fff"/>
     </g>
   </svg>
 </header>
