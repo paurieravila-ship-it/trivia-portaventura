@@ -724,7 +724,7 @@ const done=(p,z)=>z.qs.every(q=>ans(p,q));
 const isOpen=z=>!!st.open[z.id]&&!st.rev[z.id];
 function qpts(a,q){const s=st.sol[q];if(!s||!a||a.o!==s.c)return 0;return 10+Math.round(5*Math.max(0,T*1000-(a.ms||T*1000))/(T*1000))}
 const zpts=(p,z)=>z.qs.reduce((n,q)=>n+qpts(ans(p,q),q),0);
-function scores(){return pIds().map(id=>{let pts=0,ok=0;for(const z of QZ)if(st.rev[z.id])for(const q of z.qs){const v=qpts(ans(id,q),q);pts+=v;if(v)ok++}return {id,name:pname(id),pts,ok}}).sort((a,b)=>b.pts-a.pts||b.ok-a.ok||a.name.localeCompare(b.name))}
+function scores(){return pIds().map(id=>{let pts=0,ok=0;for(const z of QZ)if(st.rev[z.id])for(const q of z.qs){const v=qpts(ans(id,q),q);pts+=v;if(v)ok++}return {id,name:pname(id),pts,ok,nq:QZ.filter(z=>st.open[z.id]&&done(id,z)).length}}).sort((a,b)=>b.pts-a.pts||b.ok-a.ok||a.name.localeCompare(b.name))}
 function photo(z,cls){if(z.ph&&!st.rev[z.id])return '<div class="ph veil '+(cls||'')+'">'+PH+'<div class="vl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>La foto es revelarà quan baixeu de l\'atracció</div></div>';
   if(z.ph&&photos[z.id]){const t=new Date(st.rev[z.id]);const hh=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
     return '<div class="ph ride '+(cls||'')+'"><img src="'+esc(photos[z.id])+'" alt="Foto de '+esc(z.n)+'"><span class="rl">'+esc(z.n)+'</span><span class="rt">'+hh+' · Foto nº '+(1000+QZ.indexOf(z)*137%900)+'</span></div>'}
@@ -784,9 +784,9 @@ async function answer(z,qid,o){if(lock)return;lock=true;clearInterval(tick);
 // ---------- rànquing ----------
 function renderRank(){const el=$('#rank');if(!pLoaded)return;
   const s=scores();if(!s.length){el.innerHTML='<p class="mut">Encara no hi ha ningú apuntat.</p>';return}
-  const max=Math.max(1,...s.map(x=>x.pts));const nRev=QZ.filter(z=>st.rev[z.id]).length;let pos=0,last=null;
+  const max=Math.max(1,...s.map(x=>x.pts));const nRev=QZ.filter(z=>st.rev[z.id]).length,nOpen=QZ.filter(z=>st.open[z.id]).length;let pos=0,last=null;
   el.innerHTML='<p class="mut">'+nRev+' de '+QZ.length+' qüestionaris revelats · '+s.length+' jugadors</p>'+s.map((x,i)=>{if(!last||x.pts!==last.pts||x.ok!==last.ok)pos=i+1;last=x;
-    return '<div class="rk'+(x.id===uid?' me':'')+'"><span class="pos">'+pos+'</span><span class="nm">'+esc(x.name)+(pos===1&&x.pts>0?BEER:'')+'</span><span class="pts">'+x.pts+'</span><span class="bar"><i style="width:'+(x.pts/max*100)+'%"></i></span><span class="mut" style="grid-column:2/4">'+x.ok+' encerts</span></div>'}).join('')}
+    return '<div class="rk'+(x.id===uid?' me':'')+'"><span class="pos">'+pos+'</span><span class="nm">'+esc(x.name)+(pos===1&&x.pts>0?BEER:'')+'</span><span class="pts">'+x.pts+'</span><span class="bar"><i style="width:'+(x.pts/max*100)+'%"></i></span><span class="mut" style="grid-column:2/4">'+x.ok+' encerts · '+x.nq+'/'+nOpen+' quiz fets</span></div>'}).join('')}
 
 // ---------- panell master ----------
 function renderAdmin(){const el=$('#adm');if(!el||$('#admin').hidden)return;
