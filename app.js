@@ -2,151 +2,809 @@ import {firebaseConfig} from './config.js';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,setDoc,updateDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
+const QZ=[{"id": "hist", "n": "Història i novetats", "p": "PortAventura", "qs": ["g1", "g2", "g3", "g4", "g5", "mj1", "mj2", "cy1"]}, {"id": "sh", "n": "Shambhala", "p": "PortAventura", "qs": ["sh1", "sh2", "sh3", "sh4", "sh5", "sh6"]}, {"id": "dk", "n": "Dragon Khan", "p": "PortAventura", "qs": ["dk1", "dk2", "dk3", "dk4", "dk5"]}, {"id": "fb", "n": "Furius Baco", "p": "PortAventura", "qs": ["fb1", "fb2", "fb3", "fb4", "fb5", "fb6"]}, {"id": "hc", "n": "Hurakan Condor", "p": "PortAventura", "qs": ["hc1", "hc2", "hc3", "hc4", "hc5"]}, {"id": "un", "n": "Uncharted", "p": "PortAventura", "qs": ["un1", "un2", "un3", "un4", "un5", "un6", "un7"]}, {"id": "st", "n": "Stampida i Tomahawk", "p": "PortAventura", "qs": ["st1", "st2", "st3", "st4", "st5"]}, {"id": "ed", "n": "El Diablo", "p": "PortAventura", "qs": ["ed1", "ed2", "ed3", "ed4", "ed5", "ed6"]}, {"id": "fl", "n": "Ferrari Land", "p": "Ferrari Land", "qs": ["fl1", "fl2", "fl3", "fl4", "fl5"]}, {"id": "rf", "n": "Red Force", "p": "Ferrari Land", "qs": ["rf5", "rf6", "rf1", "rf2", "rf3", "rf4"]}, {"id": "tt", "n": "Thrill Towers", "p": "Ferrari Land", "qs": ["tt1", "tt2", "tt3"]}, {"id": "fd", "n": "Flying Dreams", "p": "Ferrari Land", "qs": ["fd1", "fd2"]}, {"id": "rl", "n": "Racing Legends", "p": "Ferrari Land", "qs": ["rl1", "rl2"]}, {"id": "mg", "n": "Maranello Grand Race", "p": "Ferrari Land", "qs": ["mg1", "mg2"]}];
 const Q=[
-{"id": "g1", "r": "PortAventura", "q": "Abans de dir-se Port Aventura, amb quin nom es va projectar el parc?", "o": ["Tibi Gardens", "Mediterranean Gardens", "Salou World", "Costa Daurada Park"]},
-{"id": "g2", "r": "PortAventura", "q": "Quin grup tenia la participació més gran i gestionava el parc quan va obrir el 1995?", "o": ["Anheuser-Busch", "Universal", "Tussauds Group", "La Caixa"]},
-{"id": "g3", "r": "PortAventura", "q": "Amb l'entrada d'Universal a finals dels 90, quin personatge va arribar com a mascota?", "o": ["Scooby-Doo", "L'ós Yogi", "Woody Woodpecker (el Pájaro Loco)", "Popeye"]},
-{"id": "g4", "r": "PortAventura", "q": "Quin dia exacte va obrir PortAventura Park?", "o": ["23 d'abril de 1995", "24 de juny de 1995", "11 de setembre de 1995", "1 de maig de 1995"]},
-{"id": "g5", "r": "PortAventura", "q": "En quin any Universal va vendre la seva participació a PortAventura?", "o": ["2012", "2001", "2004", "2008"]},
-{"id": "sh1", "r": "Shambhala", "q": "Shambhala fa 76 m d'alçada. Quants metres fa la seva caiguda màxima?", "o": ["82 m", "72 m", "76 m", "78 m"]},
-{"id": "sh2", "r": "Shambhala", "q": "Quants metres de via té Shambhala, aproximadament?", "o": ["1.164 m", "1.864 m", "1.364 m", "1.564 m"]},
-{"id": "sh3", "r": "Shambhala", "q": "Quants passatgers caben en un tren de Shambhala?", "o": ["32", "24", "36", "28"]},
-{"id": "sh4", "r": "Shambhala", "q": "Quantes inversions té Shambhala?", "o": ["1", "0", "3", "2"]},
-{"id": "sh5", "r": "Shambhala", "q": "Quina capacitat teòrica té Shambhala, en persones per hora?", "o": ["1.680", "1.280", "2.400", "980"]},
-{"id": "sh6", "r": "Shambhala", "q": "En quin mes de 2012 es va inaugurar Shambhala?", "o": ["Març", "Maig", "Juliol", "Setembre"]},
-{"id": "dk1", "r": "Dragon Khan", "q": "Quants metres de via té Dragon Khan?", "o": ["1.569 m", "869 m", "1.069 m", "1.269 m"]},
-{"id": "dk2", "r": "Dragon Khan", "q": "Dragon Khan fa 45 m d'alçada. Quina és la seva caiguda màxima?", "o": ["45 m", "49 m", "54 m", "41 m"]},
-{"id": "dk3", "r": "Dragon Khan", "q": "Quants vagons té cada tren de Dragon Khan?", "o": ["7", "5", "8", "6"]},
-{"id": "dk4", "r": "Dragon Khan", "q": "Quin d'aquests elements NO té Dragon Khan?", "o": ["Immelmann", "Diving loop", "Zero-G roll", "Cobra roll"]},
-{"id": "dk5", "r": "Dragon Khan", "q": "Dragon Khan va tenir el rècord mundial d'inversions fins al 2002. Qui li va prendre?", "o": ["Colossus (Thorpe Park)", "Kingda Ka (Six Flags)", "Silver Star (Europa-Park)", "Nemesis (Alton Towers)"]},
-{"id": "fb1", "r": "Furius Baco", "q": "Quina alçada màxima té Furius Baco?", "o": ["44 m", "24 m", "34 m", "14 m"]},
-{"id": "fb2", "r": "Furius Baco", "q": "Com es diu el mico de l'inventor que embolica la troca a Furius Baco?", "o": ["Manàs", "Bacus", "Pepet", "Tití"]},
-{"id": "fb3", "r": "Furius Baco", "q": "Furius Baco va obrir com la muntanya russa més ràpida d'Europa. Quina li va prendre el rècord el 2009?", "o": ["Formula Rossa", "Ring Racer", "Red Force", "Blue Fire"]},
-{"id": "fb4", "r": "Furius Baco", "q": "Quants passatgers seuen a cada fila de Furius Baco?", "o": ["6", "2", "8", "4"]},
-{"id": "fb5", "r": "Furius Baco", "q": "Quin model d'Intamin és Furius Baco?", "o": ["Impulse Coaster", "Mega Coaster", "Wing Rider Accelerator", "Blitz Coaster"]},
-{"id": "fb6", "r": "Furius Baco", "q": "Quin sistema de llançament fa servir?", "o": ["Volant d'inèrcia", "Motors lineals (LSM)", "Hidràulic", "Aire comprimit"]},
-{"id": "hc1", "r": "Hurakan Condor", "q": "Quina alçada total té l'estructura de Hurakan Condor?", "o": ["115 m", "95 m", "125 m", "105 m"]},
-{"id": "hc2", "r": "Hurakan Condor", "q": "En una de les modalitats, què fan els seients just abans de deixar-te caure?", "o": ["Es posen cap per avall", "Giren 360°", "S'inclinen cap endavant", "Vibren"]},
-{"id": "hc3", "r": "Hurakan Condor", "q": "Quin fabricant va construir Hurakan Condor?", "o": ["Zamperla", "S&S", "Intamin", "B&M"]},
-{"id": "hc4", "r": "Hurakan Condor", "q": "En quin any es va inaugurar Hurakan Condor?", "o": ["2013", "2001", "2005", "2009"]},
-{"id": "rf1", "r": "Red Force", "q": "Quants metres de via té Red Force?", "o": ["580 m", "880 m", "1.480 m", "1.180 m"]},
-{"id": "rf2", "r": "Red Force", "q": "Quin element fa Red Force quan puja als 112 m?", "o": ["Top hat", "Looping", "Cobra roll", "Tirabuixó"]},
-{"id": "rf3", "r": "Red Force", "q": "Quin fabricant va construir Red Force?", "o": ["Mack Rides", "Intamin", "B&M", "Vekoma"]},
-{"id": "rf4", "r": "Red Force", "q": "En quants segons passa de 0 a 180 km/h?", "o": ["3", "9", "7", "5"]},
-{"id": "un1", "r": "Uncharted", "q": "Quants metres de recorregut té Uncharted?", "o": ["873 m", "373 m", "523 m", "673 m"]},
-{"id": "un2", "r": "Uncharted", "q": "Quina velocitat màxima assoleix Uncharted?", "o": ["110 km/h", "90 km/h", "50 km/h", "70 km/h"]},
-{"id": "un3", "r": "Uncharted", "q": "Quants llançaments té Uncharted?", "o": ["7", "3", "5", "4"]},
-{"id": "un4", "r": "Uncharted", "q": "Quin fabricant va fer la muntanya russa d'Uncharted?", "o": ["Vekoma", "Gerstlauer", "Mack Rides", "Intamin"]},
-{"id": "un5", "r": "Uncharted", "q": "Quins personatges del videojoc t'acompanyen a Uncharted?", "o": ["Nathan, Elena i Sam", "Nathan, Sully i Chloe", "Lara Croft i Sully", "Nathan i Rafe"]},
-{"id": "un6", "r": "Uncharted", "q": "Quina inversió va suposar Uncharted, aproximadament?", "o": ["70 M€", "10 M€", "25 M€", "45 M€"]},
-{"id": "un7", "r": "Uncharted", "q": "Quin dia es va inaugurar Uncharted?", "o": ["15 d'abril de 2024", "17 de juny de 2023", "1 de maig de 2023", "23 de juliol de 2022"]},
-{"id": "st1", "r": "Stampida", "q": "Quants metres de via té cadascun dels dos circuits de Stampida?", "o": ["953 m", "553 m", "1.253 m", "753 m"]},
-{"id": "st2", "r": "Stampida", "q": "Quina velocitat màxima assoleix Stampida?", "o": ["74 km/h", "94 km/h", "64 km/h", "104 km/h"]},
-{"id": "st3", "r": "Stampida", "q": "Quin fabricant va construir Stampida?", "o": ["The Gravity Group", "Custom Coasters International", "Rocky Mountain Construction", "Great Coasters International"]},
-{"id": "st4", "r": "Stampida", "q": "Quina alçada té Stampida?", "o": ["46 m", "36 m", "16 m", "26 m"]},
-{"id": "st5", "r": "Stampida", "q": "En quin any es va inaugurar Stampida?", "o": ["2007", "1995", "1997", "2002"]},
-{"id": "ed1", "r": "El Diablo", "q": "A quina àrea del parc és El Diablo – Tren de la Mina?", "o": ["Polynesia", "Far West", "México", "China"]},
-{"id": "ed2", "r": "El Diablo", "q": "El Diablo va ser una de les dues muntanyes russes del dia d'obertura. Quina era l'altra?", "o": ["Dragon Khan", "Tomahawk", "Furius Baco", "Stampida"]},
-{"id": "tu1", "r": "Tutuki Splash", "q": "A quina àrea del parc és Tutuki Splash?", "o": ["Mediterrània", "México", "China", "Polynesia"]},
-{"id": "an1", "r": "Angkor", "q": "A quina àrea del parc és Angkor?", "o": ["México", "China", "Polynesia", "Far West"]},
-{"id": "mj1", "r": "Makamanu Jungle", "q": "Quants nivells de recorregut té Makamanu Jungle?", "o": ["3", "4", "6", "2"]},
-{"id": "mj2", "r": "Makamanu Jungle", "q": "Quin dia va obrir Makamanu Jungle?", "o": ["1 de juny de 2026", "30 de juliol de 2026", "15 d'agost de 2026", "23 de juliol de 2026"]},
-{"id": "cy1", "r": "Caribe Aquatic Park", "q": "Com es diu la water coaster de Coral Bay, estrenada el 2026?", "o": ["Cyclone", "Hurricane", "Typhoon", "Tsunami"]}
+{
+"id": "g1",
+"q": "Abans de dir-se Port Aventura, amb quin nom es va projectar el parc?",
+"o": [
+"Salou World",
+"Costa Daurada Park",
+"Tibi Gardens",
+"Mediterranean Gardens"
+]
+},
+{
+"id": "g2",
+"q": "Quin grup tenia la participació més gran i gestionava el parc quan va obrir el 1995?",
+"o": [
+"Universal",
+"Tussauds Group",
+"La Caixa",
+"Anheuser-Busch"
+]
+},
+{
+"id": "g3",
+"q": "Amb l'entrada d'Universal a finals dels 90, quin personatge va arribar com a mascota?",
+"o": [
+"L'ós Yogi",
+"Woody Woodpecker (el Pájaro Loco)",
+"Popeye",
+"Scooby-Doo"
+]
+},
+{
+"id": "g4",
+"q": "Quin dia exacte va obrir PortAventura Park?",
+"o": [
+"11 de setembre de 1995",
+"1 de maig de 1995",
+"23 d'abril de 1995",
+"24 de juny de 1995"
+]
+},
+{
+"id": "g5",
+"q": "En quin any Universal va vendre la seva participació a PortAventura?",
+"o": [
+"2008",
+"2012",
+"2001",
+"2004"
+]
+},
+{
+"id": "mj1",
+"q": "Quants nivells de recorregut té Makamanu Jungle?",
+"o": [
+"3",
+"4",
+"6",
+"2"
+]
+},
+{
+"id": "mj2",
+"q": "Quin dia va obrir Makamanu Jungle?",
+"o": [
+"1 de juny de 2026",
+"30 de juliol de 2026",
+"15 d'agost de 2026",
+"23 de juliol de 2026"
+]
+},
+{
+"id": "cy1",
+"q": "Com es diu la water coaster de Coral Bay, estrenada el 2026?",
+"o": [
+"Tsunami",
+"Cyclone",
+"Hurricane",
+"Typhoon"
+]
+},
+{
+"id": "sh1",
+"q": "Shambhala fa 76 m d'alçada. Quants metres fa la seva caiguda màxima?",
+"o": [
+"82 m",
+"72 m",
+"76 m",
+"78 m"
+]
+},
+{
+"id": "sh2",
+"q": "Quants metres de via té Shambhala, aproximadament?",
+"o": [
+"1.864 m",
+"1.364 m",
+"1.564 m",
+"1.164 m"
+]
+},
+{
+"id": "sh3",
+"q": "Quants passatgers caben en un tren de Shambhala?",
+"o": [
+"32",
+"24",
+"36",
+"28"
+]
+},
+{
+"id": "sh4",
+"q": "Quantes inversions té Shambhala?",
+"o": [
+"0",
+"3",
+"2",
+"1"
+]
+},
+{
+"id": "sh5",
+"q": "Quina capacitat teòrica té Shambhala, en persones per hora?",
+"o": [
+"1.280",
+"2.400",
+"980",
+"1.680"
+]
+},
+{
+"id": "sh6",
+"q": "En quin mes de 2012 es va inaugurar Shambhala?",
+"o": [
+"Setembre",
+"Març",
+"Maig",
+"Juliol"
+]
+},
+{
+"id": "dk1",
+"q": "Quants metres de via té Dragon Khan?",
+"o": [
+"1.269 m",
+"1.569 m",
+"869 m",
+"1.069 m"
+]
+},
+{
+"id": "dk2",
+"q": "Dragon Khan fa 45 m d'alçada. Quina és la seva caiguda màxima?",
+"o": [
+"45 m",
+"49 m",
+"54 m",
+"41 m"
+]
+},
+{
+"id": "dk3",
+"q": "Quants vagons té cada tren de Dragon Khan?",
+"o": [
+"7",
+"5",
+"8",
+"6"
+]
+},
+{
+"id": "dk4",
+"q": "Quin d'aquests elements NO té Dragon Khan?",
+"o": [
+"Diving loop",
+"Zero-G roll",
+"Cobra roll",
+"Immelmann"
+]
+},
+{
+"id": "dk5",
+"q": "Dragon Khan va tenir el rècord mundial d'inversions fins al 2002. Qui li va prendre?",
+"o": [
+"Nemesis (Alton Towers)",
+"Colossus (Thorpe Park)",
+"Kingda Ka (Six Flags)",
+"Silver Star (Europa-Park)"
+]
+},
+{
+"id": "fb1",
+"q": "Quina alçada màxima té Furius Baco?",
+"o": [
+"24 m",
+"34 m",
+"14 m",
+"44 m"
+]
+},
+{
+"id": "fb2",
+"q": "Com es diu el mico de l'inventor que embolica la troca a Furius Baco?",
+"o": [
+"Tití",
+"Manàs",
+"Bacus",
+"Pepet"
+]
+},
+{
+"id": "fb3",
+"q": "Furius Baco va obrir com la muntanya russa més ràpida d'Europa. Quina li va prendre el rècord el 2009?",
+"o": [
+"Ring Racer",
+"Red Force",
+"Blue Fire",
+"Formula Rossa"
+]
+},
+{
+"id": "fb4",
+"q": "Quants passatgers seuen a cada fila de Furius Baco?",
+"o": [
+"4",
+"6",
+"2",
+"8"
+]
+},
+{
+"id": "fb5",
+"q": "Quin model d'Intamin és Furius Baco?",
+"o": [
+"Blitz Coaster",
+"Impulse Coaster",
+"Mega Coaster",
+"Wing Rider Accelerator"
+]
+},
+{
+"id": "fb6",
+"q": "Quin sistema de llançament fa servir?",
+"o": [
+"Hidràulic",
+"Aire comprimit",
+"Volant d'inèrcia",
+"Motors lineals (LSM)"
+]
+},
+{
+"id": "hc1",
+"q": "Quina alçada total té l'estructura de Hurakan Condor?",
+"o": [
+"95 m",
+"125 m",
+"105 m",
+"115 m"
+]
+},
+{
+"id": "hc2",
+"q": "En una de les modalitats, què fan els seients just abans de deixar-te caure?",
+"o": [
+"Es posen cap per avall",
+"Giren 360°",
+"S'inclinen cap endavant",
+"Vibren"
+]
+},
+{
+"id": "hc3",
+"q": "Quin fabricant va construir Hurakan Condor?",
+"o": [
+"S&S",
+"Intamin",
+"B&M",
+"Zamperla"
+]
+},
+{
+"id": "hc4",
+"q": "En quin any es va inaugurar Hurakan Condor?",
+"o": [
+"2005",
+"2009",
+"2013",
+"2001"
+]
+},
+{
+"id": "hc5",
+"q": "Hurakan és el nom d'un déu maia. De què?",
+"o": [
+"De la mort",
+"Del blat de moro",
+"Del vent i les tempestes",
+"Del sol"
+]
+},
+{
+"id": "un1",
+"q": "Quants metres de recorregut té Uncharted?",
+"o": [
+"673 m",
+"873 m",
+"373 m",
+"523 m"
+]
+},
+{
+"id": "un2",
+"q": "Quina velocitat màxima assoleix Uncharted?",
+"o": [
+"50 km/h",
+"70 km/h",
+"110 km/h",
+"90 km/h"
+]
+},
+{
+"id": "un3",
+"q": "Quants llançaments té Uncharted?",
+"o": [
+"4",
+"7",
+"3",
+"5"
+]
+},
+{
+"id": "un4",
+"q": "Quin fabricant va fer la muntanya russa d'Uncharted?",
+"o": [
+"Intamin",
+"Vekoma",
+"Gerstlauer",
+"Mack Rides"
+]
+},
+{
+"id": "un5",
+"q": "Quins personatges del videojoc t'acompanyen a Uncharted?",
+"o": [
+"Lara Croft i Sully",
+"Nathan i Rafe",
+"Nathan, Elena i Sam",
+"Nathan, Sully i Chloe"
+]
+},
+{
+"id": "un6",
+"q": "Quina inversió va suposar Uncharted, aproximadament?",
+"o": [
+"45 M€",
+"70 M€",
+"10 M€",
+"25 M€"
+]
+},
+{
+"id": "un7",
+"q": "Quin dia es va inaugurar Uncharted?",
+"o": [
+"17 de juny de 2023",
+"1 de maig de 2023",
+"23 de juliol de 2022",
+"15 d'abril de 2024"
+]
+},
+{
+"id": "st1",
+"q": "Quants metres de via té cadascun dels dos circuits de Stampida?",
+"o": [
+"753 m",
+"953 m",
+"553 m",
+"1.253 m"
+]
+},
+{
+"id": "st2",
+"q": "Quina velocitat màxima assoleix Stampida?",
+"o": [
+"74 km/h",
+"94 km/h",
+"64 km/h",
+"104 km/h"
+]
+},
+{
+"id": "st3",
+"q": "Quin fabricant va construir Stampida?",
+"o": [
+"Great Coasters International",
+"The Gravity Group",
+"Custom Coasters International",
+"Rocky Mountain Construction"
+]
+},
+{
+"id": "st4",
+"q": "Quina alçada té Stampida?",
+"o": [
+"36 m",
+"16 m",
+"26 m",
+"46 m"
+]
+},
+{
+"id": "st5",
+"q": "En quin any es va inaugurar Stampida?",
+"o": [
+"2002",
+"2007",
+"1995",
+"1997"
+]
+},
+{
+"id": "ed1",
+"q": "A quina àrea del parc és El Diablo – Tren de la Mina?",
+"o": [
+"Polynesia",
+"Far West",
+"México",
+"China"
+]
+},
+{
+"id": "ed2",
+"q": "El Diablo va ser una de les dues muntanyes russes del dia d'obertura. Quina era l'altra?",
+"o": [
+"Stampida",
+"Dragon Khan",
+"Tomahawk",
+"Furius Baco"
+]
+},
+{
+"id": "ed3",
+"q": "Quin fabricant va construir El Diablo?",
+"o": [
+"Zierer",
+"Vekoma",
+"Arrow Dynamics",
+"Mack Rides"
+]
+},
+{
+"id": "ed4",
+"q": "Quantes pujades amb cadena té El Diablo?",
+"o": [
+"2",
+"3",
+"4",
+"1"
+]
+},
+{
+"id": "ed5",
+"q": "De quin mineral és la mina on s'ambienta El Diablo?",
+"o": [
+"Carbó",
+"Or",
+"Plata",
+"Coure"
+]
+},
+{
+"id": "ed6",
+"q": "Quants metres de via té El Diablo, aproximadament?",
+"o": [
+"608 m",
+"808 m",
+"1.008 m",
+"1.408 m"
+]
+},
+{
+"id": "fl1",
+"q": "En quin any va obrir Ferrari Land?",
+"o": [
+"2015",
+"2016",
+"2017",
+"2019"
+]
+},
+{
+"id": "fl2",
+"q": "Qui va inaugurar Ferrari Land?",
+"o": [
+"Piero Ferrari",
+"Carlos Sainz",
+"Michael Schumacher",
+"Fernando Alonso"
+]
+},
+{
+"id": "fl3",
+"q": "Quina inversió va suposar Ferrari Land, aproximadament?",
+"o": [
+"30 M€",
+"60 M€",
+"100 M€",
+"250 M€"
+]
+},
+{
+"id": "fl4",
+"q": "On és l'altre gran parc temàtic de Ferrari al món?",
+"o": [
+"Singapur",
+"Abu Dhabi",
+"Las Vegas",
+"Maranello"
+]
+},
+{
+"id": "fl5",
+"q": "Quina superfície té Ferrari Land, aproximadament?",
+"o": [
+"1 hectàrea",
+"6 hectàrees",
+"20 hectàrees",
+"50 hectàrees"
+]
+},
+{
+"id": "rf5",
+"q": "Quina alçada té Red Force?",
+"o": [
+"122 m",
+"92 m",
+"102 m",
+"112 m"
+]
+},
+{
+"id": "rf6",
+"q": "Quina velocitat màxima assoleix Red Force?",
+"o": [
+"180 km/h",
+"200 km/h",
+"150 km/h",
+"165 km/h"
+]
+},
+{
+"id": "rf1",
+"q": "Quants metres de via té Red Force?",
+"o": [
+"1.180 m",
+"580 m",
+"880 m",
+"1.480 m"
+]
+},
+{
+"id": "rf2",
+"q": "Quin element fa Red Force quan puja als 112 m?",
+"o": [
+"Looping",
+"Cobra roll",
+"Tirabuixó",
+"Top hat"
+]
+},
+{
+"id": "rf3",
+"q": "Quin fabricant va construir Red Force?",
+"o": [
+"Vekoma",
+"Mack Rides",
+"Intamin",
+"B&M"
+]
+},
+{
+"id": "rf4",
+"q": "En quants segons arriba a la velocitat màxima?",
+"o": [
+"3",
+"9",
+"7",
+"5"
+]
+},
+{
+"id": "tt1",
+"q": "Quina alçada tenen les Thrill Towers?",
+"o": [
+"55 m",
+"75 m",
+"35 m",
+"45 m"
+]
+},
+{
+"id": "tt2",
+"q": "En què s'inspira el disseny de les Thrill Towers?",
+"o": [
+"En un volant",
+"En un tub d'escapament",
+"En els pistons d'un motor",
+"En les bugies"
+]
+},
+{
+"id": "tt3",
+"q": "Quina diferència hi ha entre les dues torres?",
+"o": [
+"Una és de caiguda i l'altra de rebot",
+"Una és per a nens",
+"Una va enrere",
+"Una gira i l'altra no"
+]
+},
+{
+"id": "fd1",
+"q": "Quin tipus d'atracció és Flying Dreams?",
+"o": [
+"Una torre de caiguda",
+"Un circuit de cotxes",
+"Una muntanya russa",
+"Un cinema volador (flying theater)"
+]
+},
+{
+"id": "fd2",
+"q": "Què vas seguint durant el vol de Flying Dreams?",
+"o": [
+"Un avió",
+"Un globus",
+"Un Ferrari de F1",
+"Un Ferrari GT"
+]
+},
+{
+"id": "rl1",
+"q": "Per quina ciutat corres a Racing Legends?",
+"o": [
+"Roma",
+"Monza",
+"Mònaco",
+"Maranello"
+]
+},
+{
+"id": "rl2",
+"q": "Què és Racing Legends?",
+"o": [
+"Una muntanya russa",
+"Uns autos de xoc",
+"Una torre",
+"Un simulador d'alta velocitat"
+]
+},
+{
+"id": "mg1",
+"q": "Quantes places tenen els cotxes de Maranello Grand Race?",
+"o": [
+"3",
+"4",
+"1",
+"2"
+]
+},
+{
+"id": "mg2",
+"q": "Què recrea Maranello Grand Race?",
+"o": [
+"Un ral·li de muntanya",
+"Un circuit de Fórmula 1",
+"Un circuit de karts de neu",
+"Una pista d'aeroport"
+]
+}
 ];
-
-const ENC={"s":"8sZT9TZz1i82CqXJf0yF+w==","i":"zA1SQU7m5yG6Nrbj","d":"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"};
+const ENC={"s":"zbgIuYy+ayUrr/5CckZH6A==","i":"mUJ4p5N9Dp9Bx2mg","d":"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"};
+const T=20; // segons per pregunta
 const QM=Object.fromEntries(Q.map(q=>[q.id,q]));
-const RIDES=[...new Set(Q.map(q=>q.r))];
+const ZM=Object.fromEntries(QZ.map(z=>[z.id,z]));
+const PARKS=[...new Set(QZ.map(z=>z.p))];
 const L='ABCD';
 const BEER='<svg class="beer" viewBox="0 0 64 64" aria-label="Líder"><path d="M14 16h30v38a4 4 0 0 1-4 4H18a4 4 0 0 1-4-4z" fill="#f5a524"/><path d="M44 24h6a6 6 0 0 1 6 6v8a6 6 0 0 1-6 6h-6v-6h5a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-5z" fill="currentColor"/><path d="M12 18c0-6 6-10 11-8 3-4 10-4 13 0 5-2 11 2 9 8z" fill="#fff" stroke="#ddd"/></svg>';
+const PH='<svg viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120 C60 120 70 30 130 30 S200 120 250 100 S320 20 360 25 S400 80 400 80" fill="none" stroke="#ffc23c" stroke-width="8" stroke-linecap="round"/><g stroke="#fff" stroke-opacity=".4" stroke-width="5"><line x1="130" y1="34" x2="130" y2="140"/><line x1="250" y1="104" x2="250" y2="140"/><line x1="360" y1="29" x2="360" y2="140"/></g></svg>';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-let db=null,uid=ls.get('tc-uid'),players={},pLoaded=false,pServer=false,st={open:{},rev:{}},stLoaded=false,key=null,pick={},slow=false,confirmReset=false,noCfg=false;
+let db=null,uid=ls.get('tc-uid'),players={},pLoaded=false,pServer=false,st={open:{},rev:{},sol:{}},stLoaded=false,photos={},key=null,slow=false,confirmReset=false,noCfg=false;
 if(!uid){uid='p'+crypto.getRandomValues(new Uint32Array(2)).join('');ls.set('tc-uid',uid)}
+const mine={}; // respostes pròpies pendents de confirmar
 const pending=new Set(),seen=new Set();
+let play=null,shownQ=null,tick=null,lock=false;
 let autoOn=ls.get('tc-auto')!=='0',hideInst=ls.get('tc-inst')==='1'||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)}
 function fail(){toast('No s\'ha pogut desar. Revisa la connexió i torna-ho a provar.')}
 
-// install
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const b=$('#instbtn');if(b)b.hidden=false});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 
-const isAdmin=()=>!!key;
 function route(){const h=(location.hash||'#joc').slice(1);const t=['joc','ranking','regles','admin'].includes(h)?h:'joc';
   for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==t;
   for(const a of document.querySelectorAll('nav a'))a.dataset.t===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   if(t==='admin')renderAdmin()}
 addEventListener('hashchange',route);
 
+// ---------- càlculs ----------
 const pIds=()=>Object.keys(players);
 const pname=id=>(players[id]&&players[id].name)||'Jugador';
-const ans=(p,q)=>players[p]&&players[p].ans&&players[p].ans[q];
-function firstOk(qid){const r=st.rev[qid];if(!r)return null;let f=null;for(const id of pIds()){const a=ans(id,qid);if(a&&a.o===r.c&&(!f||a.t<f.t))f={id,t:a.t}}return f&&f.id}
-function scores(){const res=pIds().map(id=>({id,name:pname(id),pts:0,ok:0}));const by=Object.fromEntries(res.map(r=>[r.id,r]));
-  for(const qid in st.rev){const c=st.rev[qid].c;for(const id of pIds()){const a=ans(id,qid);if(a&&a.o===c){by[id].ok++;by[id].pts+=10}}const f=firstOk(qid);if(f)by[f].pts+=5}
-  return res.sort((a,b)=>b.pts-a.pts||b.ok-a.ok||a.name.localeCompare(b.name))}
+const ans=(p,q)=>(p===uid&&mine[q])||(players[p]&&players[p].ans&&players[p].ans[q]);
+const done=(p,z)=>z.qs.every(q=>ans(p,q));
+const isOpen=z=>!!st.open[z.id]&&!st.rev[z.id];
+function qpts(a,q){const s=st.sol[q];if(!s||!a||a.o!==s.c)return 0;return 10+Math.round(5*Math.max(0,T*1000-(a.ms||T*1000))/(T*1000))}
+const zpts=(p,z)=>z.qs.reduce((n,q)=>n+qpts(ans(p,q),q),0);
+function scores(){return pIds().map(id=>{let pts=0,ok=0;for(const z of QZ)if(st.rev[z.id])for(const q of z.qs){const v=qpts(ans(id,q),q);pts+=v;if(v)ok++}return {id,name:pname(id),pts,ok}}).sort((a,b)=>b.pts-a.pts||b.ok-a.ok||a.name.localeCompare(b.name))}
+function photo(z,cls){const src=photos[z.id]||('img/'+z.id+'.jpg');return '<div class="ph '+(cls||'')+'">'+PH+'<img src="'+esc(src)+'" alt="" onerror="this.remove()"></div>'}
 
+// ---------- vista de joc ----------
 function render(){renderGame();renderRank();renderAdmin()}
-function instHtml(){if(hideInst)return '';const t=document.getElementById('inst').innerHTML;return t.replace('id="instbtn" hidden','id="instbtn"'+(deferred?'':' hidden'))}
+function instHtml(){if(hideInst)return '';return document.getElementById('inst').innerHTML.replace('id="instbtn" hidden','id="instbtn"'+(deferred?'':' hidden'))}
 
 function renderGame(){const g=$('#game');
-  if(noCfg){g.innerHTML='<div class="card"><h3>Falta configurar la base de dades</h3><p>L\'organitzador encara ha d\'afegir la configuració de Firebase.</p></div>';return}
+  if(noCfg){g.innerHTML='<div class="card"><h3>Falta configurar la base de dades</h3></div>';return}
   if(!pLoaded){g.innerHTML='<p class="mut">'+(slow?'Encara no s\'ha pogut connectar amb el joc. Revisa la connexió (a la cua de vegades costa).':'Carregant el joc…')+'</p>';return}
   const me=players[uid];
   if(!me&&!pServer){g.innerHTML='<p class="mut">Comprovant si ja estàs apuntat…</p>';return}
   if(!me){if(!$('#jname'))g.innerHTML=instHtml()+'<div class="card join"><h3>Com et dius?</h3><p class="mut">El nom que veuran els altres al rànquing.</p><form id="jf"><label for="jname" class="mut">Nom o sobrenom</label><input id="jname" maxlength="24" autocomplete="nickname" required><button class="btn" type="submit">Entra al joc</button></form></div>';return}
-  const open=Object.keys(st.open).filter(id=>QM[id]&&!st.rev[id]).sort((a,b)=>st.open[a]-st.open[b]);
-  const done=Object.keys(st.rev).filter(id=>QM[id]).sort((a,b)=>st.rev[b].t-st.rev[a].t);
-  const s=scores();const myPos=s.findIndex(x=>x.id===uid)+1;const mine=s.find(x=>x.id===uid);
-  let h=instHtml()+'<div class="row" style="margin:0 0 14px"><span><b>'+esc(me.name)+'</b> · '+(mine?mine.pts:0)+' punts · '+myPos+'a posició</span></div>';
-  if(!open.length)h+='<div class="card empty"><svg viewBox="0 0 120 80" aria-hidden="true"><path d="M5 70 C30 70 30 15 55 15 S80 70 115 60" fill="none" stroke="var(--red)" stroke-width="6" stroke-linecap="round"/><g stroke="var(--line)" stroke-width="3"><line x1="30" y1="45" x2="30" y2="78"/><line x1="55" y1="18" x2="55" y2="78"/><line x1="85" y1="50" x2="85" y2="78"/></g></svg><h3>Cap pregunta oberta</h3><p class="mut">Quan arribem a la cua d\'una atracció, se\'n desbloquejaran de noves. Mentrestant, mira el rànquing.</p></div>';
-  else h+='<h2>Ara a la cua</h2>'+open.map(qCard).join('');
-  if(done.length)h+='<h2>Ja revelades</h2>'+done.map(qCard).join('');
+  if(play){const z=ZM[play];if(!z||!isOpen(z)||done(uid,z)){stopPlay()}else{renderPlay(z);return}}
+  shownQ=null;
+  const open=QZ.filter(isOpen).sort((a,b)=>st.open[a.id]-st.open[b.id]);
+  const revd=QZ.filter(z=>st.rev[z.id]).sort((a,b)=>st.rev[b.id]-st.rev[a.id]);
+  const s=scores();const pos=s.findIndex(x=>x.id===uid)+1;const my=s.find(x=>x.id===uid);
+  let h=instHtml()+'<div class="row" style="margin:0 0 14px"><span><b>'+esc(me.name)+'</b> · '+(my?my.pts:0)+' punts · '+pos+'a posició</span></div>';
+  if(!open.length)h+='<div class="card empty">'+'<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M5 70 C30 70 30 15 55 15 S80 70 115 60" fill="none" stroke="var(--red)" stroke-width="6" stroke-linecap="round"/><g stroke="var(--line)" stroke-width="3"><line x1="30" y1="45" x2="30" y2="78"/><line x1="55" y1="18" x2="55" y2="78"/><line x1="85" y1="50" x2="85" y2="78"/></g></svg><h3>Cap qüestionari obert</h3><p class="mut">Quan arribem a la cua d\'una atracció, l\'organitzador en llançarà un. Mentrestant, mira el rànquing.</p></div>';
+  else{h+='<h2>Ara a la cua</h2>';h+=open.map(openCard).join('')}
+  if(revd.length)h+='<h2>Ja revelats</h2>'+revd.map(revCard).join('');
   g.innerHTML=h}
-function qCard(id){const q=QM[id],a=ans(uid,id),r=st.rev[id];
-  let h='<div class="card"><span class="tag">'+esc(q.r)+'</span><p class="q">'+esc(q.q)+'</p><div class="opts">';
-  h+=q.o.map((o,i)=>{let cl='',pr='false';if(r){if(i===r.c)cl='ok';else if(a&&a.o===i)cl='ko'}else if(a){pr=a.o===i?'true':'false'}else pr=pick[id]===i?'true':'false';
-    return '<button class="opt '+cl+'" data-q="'+id+'" data-i="'+i+'" aria-pressed="'+pr+'"'+(a||r?' disabled':'')+'><b>'+L[i]+'</b><span>'+esc(o)+'</span></button>'}).join('')+'</div>';
-  if(r){const ok=a&&a.o===r.c,f=firstOk(id);const pts=ok?(f===uid?15:10):0;
-    const who=pIds().filter(p=>{const x=ans(p,id);return x&&x.o===r.c}).map(pname);
-    h+='<div class="row"><span class="pts" style="color:'+(ok?'var(--teal)':'var(--redk)')+'">'+(ok?'+'+pts:'0')+' punts</span><span class="mut">'+(a?(ok?(f===uid?'Encert i el més ràpid!':'Encert!'):'Has respost '+L[a.o]+'.'):'No vas respondre.')+'</span></div>';
-    if(r.e)h+='<div class="exp">'+esc(r.e)+'</div>';
-    h+='<p class="mut" style="margin:10px 0 0">Han encertat: '+(who.length?esc(who.join(', ')):'ningú')+(f?' · Més ràpid: '+esc(pname(f)):'')+'</p>'}
-  else if(a){const miss=pIds().filter(p=>!ans(p,id));h+='<div class="wait">Resposta enviada. Esperant la resta ('+(pIds().length-miss.length)+'/'+pIds().length+')'+(miss.length?' · Falta: '+esc(miss.map(pname).join(', ')):'')+'</div>'}
-  else h+='<div class="row"><button class="btn" data-send="'+id+'"'+(pick[id]===undefined?' disabled':'')+'>Envia resposta</button><span class="mut">Un cop enviada no es pot canviar.</span></div>';
+function openCard(z){const n=z.qs.filter(q=>ans(uid,q)).length;let h='<div class="card qz">'+photo(z)+'<span class="tag">'+esc(z.p)+'</span><h3>'+esc(z.n)+'</h3><p class="mut" style="margin:4px 0 0">'+z.qs.length+' preguntes · '+T+' segons cadascuna</p>';
+  if(done(uid,z)){const miss=pIds().filter(p=>!done(p,z));h+='<div class="wait">Has acabat! Esperant la resta ('+(pIds().length-miss.length)+'/'+pIds().length+')'+(miss.length?' · Falta: '+esc(miss.map(pname).join(', ')):'')+'</div>'}
+  else h+='<div class="row"><button class="btn big" data-play="'+z.id+'">'+(n?'Continua ('+n+'/'+z.qs.length+')':'Comença')+'</button><span class="mut">Un cop comencis, el temps corre.</span></div>';
   return h+'</div>'}
+function revCard(z){const p=zpts(uid,z);const best=pIds().map(id=>({id,p:zpts(id,z)})).sort((a,b)=>b.p-a.p)[0];
+  let h='<div class="card qz">'+photo(z,'sm')+'<span class="tag">'+esc(z.p)+'</span><h3>'+esc(z.n)+'</h3><div class="row"><span class="pts" style="color:'+(p?'var(--teal)':'var(--redk)')+'">+'+p+' punts</span>'+(best&&best.p?'<span class="mut">Millor: '+esc(pname(best.id))+' ('+best.p+')</span>':'')+'</div><details><summary>Veure respostes</summary>';
+  h+=z.qs.map((qid,k)=>{const q=QM[qid],a=ans(uid,qid),s=st.sol[qid]||{};const v=qpts(a,qid);
+    return '<div class="rq"><p class="q">'+(k+1)+'. '+esc(q.q)+'</p><div class="opts">'+q.o.map((o,i)=>'<div class="opt '+(i===s.c?'ok':a&&a.o===i?'ko':'')+'"><b>'+L[i]+'</b><span>'+esc(o)+'</span></div>').join('')+'</div><p class="mut" style="margin:8px 0 0">'+(a&&a.o>=0?(v?'Encert: +'+v+' punts':'Has respost '+L[a.o]+'.'):'Sense resposta (temps esgotat).')+'</p>'+(s.e?'<div class="exp">'+esc(s.e)+'</div>':'')+'</div>'}).join('');
+  return h+'</details></div>'}
 
+// ---------- mode partida ----------
+function startKey(q){return 'tc-s-'+uid+'-'+q}
+function curQ(z){return z.qs.find(q=>!ans(uid,q))}
+function renderPlay(z){const qid=curQ(z);if(!qid){stopPlay();renderGame();return}
+  if(shownQ===qid&&$('#play'))return;
+  shownQ=qid;lock=false;
+  let s=+ls.get(startKey(qid));if(!s){s=Date.now();ls.set(startKey(qid),String(s))}
+  const q=QM[qid],k=z.qs.indexOf(qid);
+  $('#game').innerHTML='<div class="card play" id="play">'+(k===0?photo(z):'')+'<div class="row" style="margin:0;justify-content:space-between"><span class="tag">'+esc(z.n)+' · '+(k+1)+'/'+z.qs.length+'</span><span class="secs" id="secs">'+T+'</span></div><div class="timer"><i id="bar"></i></div><p class="q">'+esc(q.q)+'</p><div class="opts">'+q.o.map((o,i)=>'<button class="opt" data-ans="'+i+'"><b>'+L[i]+'</b><span>'+esc(o)+'</span></button>').join('')+'</div><div class="row"><button class="btn ghost" id="pause">Surt (el temps continua)</button></div></div>';
+  clearInterval(tick);
+  const up=()=>{const left=Math.max(0,T*1000-(Date.now()-s));const b=$('#bar'),c=$('#secs');if(b)b.style.width=(left/T/10)+'%';if(c)c.textContent=Math.ceil(left/1000);if(b)b.classList.toggle('hot',left<5000);if(left<=0&&!lock)answer(z,qid,-1)};
+  up();tick=setInterval(up,200)}
+function stopPlay(){play=null;shownQ=null;clearInterval(tick)}
+async function answer(z,qid,o){if(lock)return;lock=true;clearInterval(tick);
+  const s=+ls.get(startKey(qid))||Date.now();const ms=Math.min(T*1000,Date.now()-s);
+  const a={o,t:Date.now(),ms};mine[qid]=a;
+  for(const b of document.querySelectorAll('[data-ans]')){b.disabled=true;if(+b.dataset.ans===o)b.setAttribute('aria-pressed','true')}
+  if(o<0)toast('S\'ha acabat el temps!');
+  updateDoc(doc(db,'players',uid),{['ans.'+qid]:a}).catch(fail);
+  setTimeout(()=>{shownQ=null;if(!curQ(z)){stopPlay();toast('Qüestionari acabat!')}renderGame()},o<0?900:600)}
+
+// ---------- rànquing ----------
 function renderRank(){const el=$('#rank');if(!pLoaded)return;
   const s=scores();if(!s.length){el.innerHTML='<p class="mut">Encara no hi ha ningú apuntat.</p>';return}
-  const max=Math.max(1,...s.map(x=>x.pts));const nRev=Object.keys(st.rev).length;let pos=0,last=null;
-  el.innerHTML='<p class="mut">'+nRev+' preguntes revelades · '+s.length+' jugadors</p>'+s.map((x,i)=>{if(!last||x.pts!==last.pts||x.ok!==last.ok)pos=i+1;last=x;
+  const max=Math.max(1,...s.map(x=>x.pts));const nRev=QZ.filter(z=>st.rev[z.id]).length;let pos=0,last=null;
+  el.innerHTML='<p class="mut">'+nRev+' de '+QZ.length+' qüestionaris revelats · '+s.length+' jugadors</p>'+s.map((x,i)=>{if(!last||x.pts!==last.pts||x.ok!==last.ok)pos=i+1;last=x;
     return '<div class="rk'+(x.id===uid?' me':'')+'"><span class="pos">'+pos+'</span><span class="nm">'+esc(x.name)+(pos===1&&x.pts>0?BEER:'')+'</span><span class="pts">'+x.pts+'</span><span class="bar"><i style="width:'+(x.pts/max*100)+'%"></i></span><span class="mut" style="grid-column:2/4">'+x.ok+' encerts</span></div>'}).join('')}
 
+// ---------- panell master ----------
 function renderAdmin(){const el=$('#adm');if(!el||$('#admin').hidden)return;
   if(!key){if(!$('#apass'))el.innerHTML='<div class="card adm-in"><h2>Panell master</h2><p>Escriu la contrasenya d\'organitzador. Només cal fer-ho un cop en aquest mòbil.</p><form id="af"><label for="apass" class="mut">Contrasenya</label><input id="apass" autocomplete="current-password" autocapitalize="none"><button class="btn" type="submit">Entra</button></form></div>';return}
   if(!stLoaded||!pLoaded){el.innerHTML='<p class="mut">Carregant…</p>';return}
   const n=pIds().length;
-  let h='<h2>Panell master</h2><div class="card"><label class="sw"><input type="checkbox" id="auto"'+(autoOn?' checked':'')+'> Revela automàticament quan han respost tots</label><p class="mut" style="margin:4px 0 12px">Funciona mentre tinguis aquesta pantalla oberta. Si no, fes servir «Revela ara».</p><h3>Jugadors ('+n+')</h3><div class="pl" style="margin-top:8px">'+(n?pIds().map(id=>'<span>'+esc(pname(id))+'<button data-kick="'+esc(id)+'" aria-label="Treu '+esc(pname(id))+'">×</button></span>').join(''):'<span class="mut">Ningú encara</span>')+'</div></div>';
-  for(const r of RIDES){const qs=Q.filter(q=>q.r===r);const locked=qs.filter(q=>!st.open[q.id]).length;
-    h+='<div class="card ride"><div class="rh"><h3>'+esc(r)+'</h3>'+(locked?'<button class="btn alt" data-ride="'+esc(r)+'">Desbloqueja totes ('+locked+')</button>':'')+'</div>';
-    h+=qs.map(q=>{const o=st.open[q.id],rv=st.rev[q.id];const c=pIds().filter(p=>ans(p,q.id)).length;
-      const chip=rv?'<span class="chip done">Revelada</span>':o?'<span class="chip open">Oberta · '+c+'/'+n+'</span>':'<span class="chip">Bloquejada</span>';
-      const b=rv?'':o?'<button class="btn" data-rev="'+q.id+'">Revela ara</button>':'<button class="btn alt" data-open="'+q.id+'">Desbloqueja</button>';
-      const sb=o||rv?'<button class="btn ghost" data-see="'+q.id+'">'+(seen.has(q.id)?'Amaga respostes':'Veure respostes')+'</button>':'';
-      return '<div class="aq"><div>'+esc(q.q)+'<div style="margin-top:4px">'+chip+'</div>'+(seen.has(q.id)?seeBox(q):'')+'</div><div class="row" style="margin:0;justify-content:flex-end">'+b+sb+'</div></div>'}).join('')+'</div>'}
-  h+='<div class="card"><h3>Reiniciar</h3><p class="mut">Torna a bloquejar totes les preguntes i esborra les respostes. Els jugadors es mantenen.</p><button class="btn ghost" id="reset">'+(confirmReset?'Segur? Prem per confirmar':'Reinicia la partida')+'</button></div>';
-  h+='<p class="mut"><button class="btn ghost" id="logout">Surt del panell en aquest mòbil</button></p>';
+  let h='<h2>Panell master</h2><div class="card"><label class="sw"><input type="checkbox" id="auto"'+(autoOn?' checked':'')+'> Revela automàticament quan tothom ha acabat</label><p class="mut" style="margin:4px 0 12px">Funciona mentre tinguis aquesta pantalla oberta. Si no, fes servir «Revela ara».</p><h3>Jugadors ('+n+')</h3><div class="pl" style="margin-top:8px">'+(n?pIds().map(id=>'<span>'+esc(pname(id))+'<button data-kick="'+esc(id)+'" aria-label="Treu '+esc(pname(id))+'">×</button></span>').join(''):'<span class="mut">Ningú encara</span>')+'</div></div>';
+  for(const park of PARKS){h+='<h3 class="park">'+esc(park)+'</h3>';
+    h+=QZ.filter(z=>z.p===park).map(z=>{const o=st.open[z.id],rv=st.rev[z.id];const c=pIds().filter(p=>done(p,z)).length;
+      const chip=rv?'<span class="chip done">Revelat</span>':o?'<span class="chip open">En joc · '+c+'/'+n+' han acabat</span>':'<span class="chip">Bloquejat</span>';
+      const b=rv?'':o?'<button class="btn" data-rev="'+z.id+'">Revela ara</button>':'<button class="btn alt" data-open="'+z.id+'">Llança</button>';
+      const sb=o?'<button class="btn ghost" data-see="'+z.id+'">'+(seen.has(z.id)?'Amaga respostes':'Veure respostes')+'</button>':'';
+      const pb='<label class="btn ghost">'+(photos[z.id]?'Canvia foto':'Fes foto')+'<input type="file" accept="image/*" data-photo="'+z.id+'" hidden></label>'+(photos[z.id]?'<button class="btn ghost" data-unphoto="'+z.id+'">Treu foto</button>':'');
+      return '<div class="card aqz"><div class="aqh">'+photo(z,'th')+'<div><h3>'+esc(z.n)+'</h3><p class="mut" style="margin:2px 0 6px">'+z.qs.length+' preguntes</p>'+chip+'</div></div><div class="row">'+b+sb+pb+'</div>'+(seen.has(z.id)?seeBox(z):'')+'</div>'}).join('')}
+  h+='<div class="card"><h3>Reiniciar</h3><p class="mut">Torna a bloquejar tots els qüestionaris i esborra les respostes. Els jugadors i les fotos es mantenen.</p><button class="btn ghost" id="reset">'+(confirmReset?'Segur? Prem per confirmar':'Reinicia la partida')+'</button></div>';
+  h+='<p><button class="btn ghost" id="logout">Surt del panell en aquest mòbil</button></p>';
   el.innerHTML=h}
-function seeBox(q){const c=key[q.id]?key[q.id].c:-1;
-  let h='<div class="see">'+q.o.map((o,i)=>{const w=pIds().filter(p=>{const a=ans(p,q.id);return a&&a.o===i}).map(pname);
-    return '<div'+(i===c?' class="c"':'')+'><b>'+L[i]+'</b> '+esc(o)+(i===c?' ✓':'')+' — '+(w.length?esc(w.join(', ')):'<span class="mut">ningú</span>')+'</div>'}).join('');
-  const miss=pIds().filter(p=>!ans(p,q.id)).map(pname);
-  if(miss.length)h+='<div class="mut">Sense respondre: '+esc(miss.join(', '))+'</div>';
-  return h+'</div>'}
+function seeBox(z){return '<div class="see">'+z.qs.map((qid,k)=>{const q=QM[qid],c=key[qid]?key[qid].c:-1;
+  const miss=pIds().filter(p=>!ans(p,qid)).map(pname);const to=pIds().filter(p=>{const a=ans(p,qid);return a&&a.o<0}).map(pname);
+  return '<div class="sq"><b>'+(k+1)+'. '+esc(q.q)+'</b>'+q.o.map((o,i)=>{const w=pIds().filter(p=>{const a=ans(p,qid);return a&&a.o===i}).map(pname);
+    return '<div'+(i===c?' class="c"':'')+'><b>'+L[i]+'</b> '+esc(o)+(i===c?' ✓':'')+' — '+(w.length?esc(w.join(', ')):'<span class="mut">ningú</span>')+'</div>'}).join('')+(to.length?'<div class="mut">Temps esgotat: '+esc(to.join(', '))+'</div>':'')+(miss.length?'<div class="mut">Encara no: '+esc(miss.join(', '))+'</div>':'')+'</div>'}).join('')+'</div>'}
 
 async function decrypt(pass){const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
   const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
@@ -155,28 +813,38 @@ async function decrypt(pass){const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(
 
 let wq=Promise.resolve();
 function saveState(next){st=next;render();wq=wq.then(()=>setDoc(doc(db,'game','state'),next)).catch(fail);return wq}
-function unlock(ids){const open={...st.open};const t=Date.now();ids.forEach((id,i)=>{if(!open[id])open[id]=t+i});saveState({open,rev:{...st.rev}})}
-function reveal(id){if(!key||!key[id]||st.rev[id])return;pending.add(id);saveState({open:{...st.open},rev:{...st.rev,[id]:{c:key[id].c,e:key[id].e||'',t:Date.now()}}}).finally(()=>pending.delete(id))}
+const copy=()=>({open:{...st.open},rev:{...st.rev},sol:{...st.sol}});
+function launch(id){const n=copy();if(!n.open[id])n.open[id]=Date.now();saveState(n)}
+function reveal(id){const z=ZM[id];if(!key||!z||st.rev[id])return;pending.add(id);const n=copy();n.rev[id]=Date.now();for(const q of z.qs)if(key[q])n.sol[q]={c:key[q].c,e:key[q].e||''};saveState(n).finally(()=>pending.delete(id))}
 function autoCheck(){if(!autoOn||!key||!stLoaded||!pServer)return;const ids=pIds();if(!ids.length)return;
-  for(const q in st.open){if(st.rev[q]||pending.has(q)||!key[q])continue;if(ids.every(p=>ans(p,q)))reveal(q)}}
+  for(const z of QZ){if(!isOpen(z)||pending.has(z.id))continue;if(ids.every(p=>done(p,z)))reveal(z.id)}}
 
+async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
+  let w=img.naturalWidth,h=img.naturalHeight;const m=1000/Math.max(w,h);if(m<1){w=Math.round(w*m);h=Math.round(h*m)}
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
+  let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>700000&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}return d}finally{URL.revokeObjectURL(url)}}
+
+// ---------- esdeveniments ----------
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='instok'){hideInst=true;ls.set('tc-inst','1');renderGame();return}
   if(t.id==='instbtn'&&deferred){deferred.prompt();deferred=null;return}
-  if(t.dataset.q&&!t.disabled){pick[t.dataset.q]=+t.dataset.i;renderGame();return}
-  if(t.dataset.send){const id=t.dataset.send,i=pick[id];if(i===undefined)return;t.disabled=true;
-    try{await updateDoc(doc(db,'players',uid),{['ans.'+id]:{o:i,t:Date.now()}})}catch(err){t.disabled=false;fail()}return}
-  if(!isAdmin())return;
-  if(t.dataset.open){unlock([t.dataset.open]);return}
-  if(t.dataset.ride){unlock(Q.filter(q=>q.r===t.dataset.ride).map(q=>q.id));return}
+  if(t.dataset.play){play=t.dataset.play;shownQ=null;renderGame();scrollTo({top:$('#joc').offsetTop-60});return}
+  if(t.dataset.ans!==undefined&&play){const z=ZM[play];answer(z,curQ(z),+t.dataset.ans);return}
+  if(t.id==='pause'){stopPlay();renderGame();return}
+  if(!key)return;
+  if(t.dataset.open){launch(t.dataset.open);return}
   if(t.dataset.rev){reveal(t.dataset.rev);return}
   if(t.dataset.see){const id=t.dataset.see;seen.has(id)?seen.delete(id):seen.add(id);renderAdmin();return}
+  if(t.dataset.unphoto){try{await deleteDoc(doc(db,'photos',t.dataset.unphoto))}catch(err){fail()}return}
   if(t.dataset.kick){try{await deleteDoc(doc(db,'players',t.dataset.kick))}catch(err){fail()}return}
   if(t.id==='logout'){key=null;ls.del('tc-pass');renderAdmin();return}
   if(t.id==='reset'){if(!confirmReset){confirmReset=true;renderAdmin();setTimeout(()=>{confirmReset=false;renderAdmin()},5000);return}
-    confirmReset=false;await saveState({open:{},rev:{}});for(const id of pIds()){try{await setDoc(doc(db,'players',id),{name:pname(id),ans:{},joined:players[id].joined||Date.now()})}catch(err){fail()}}toast('Partida reiniciada')}
+    confirmReset=false;await saveState({open:{},rev:{},sol:{}});for(const id of pIds()){try{await setDoc(doc(db,'players',id),{name:pname(id),ans:{},joined:players[id].joined||Date.now()})}catch(err){fail()}}toast('Partida reiniciada')}
 });
-document.addEventListener('change',e=>{if(e.target.id==='auto'){autoOn=e.target.checked;ls.set('tc-auto',autoOn?'1':'0');autoCheck()}});
+document.addEventListener('change',async e=>{const t=e.target;
+  if(t.id==='auto'){autoOn=t.checked;ls.set('tc-auto',autoOn?'1':'0');autoCheck();return}
+  if(t.dataset.photo&&t.files&&t.files[0]){toast('Pujant la foto…');try{const d=await shrink(t.files[0]);await setDoc(doc(db,'photos',t.dataset.photo),{img:d,t:Date.now()});toast('Foto desada')}catch(err){toast('No s\'ha pogut pujar la foto')}t.value=''}
+});
 document.addEventListener('submit',async e=>{e.preventDefault();
   if(e.target.id==='jf'){const n=$('#jname').value.trim().slice(0,24);if(!n||!db)return;const b=e.target.querySelector('button');b.disabled=true;
     try{await setDoc(doc(db,'players',uid),{name:n,ans:{},joined:Date.now()})}catch(err){b.disabled=false;fail()}}
@@ -190,6 +858,9 @@ if(!firebaseConfig){noCfg=true;render()}else{
   const timer=setTimeout(()=>{slow=true;render()},10000);
   const app=initializeApp(firebaseConfig);
   try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}catch(e){db=initializeFirestore(app,{})}
-  onSnapshot(collection(db,'players'),{includeMetadataChanges:true},s=>{const p={};s.forEach(d=>p[d.id]=d.data());players=p;pLoaded=true;if(!s.metadata.fromCache){pServer=true;clearTimeout(timer);slow=false}render();autoCheck()},()=>{slow=true;render()});
-  onSnapshot(doc(db,'game','state'),s=>{const d=s.exists()?s.data():{};st={open:{...(d.open||{})},rev:{...(d.rev||{})}};stLoaded=true;render();autoCheck()},()=>{});
+  onSnapshot(collection(db,'players'),{includeMetadataChanges:true},s=>{const p={};s.forEach(d=>p[d.id]=d.data());players=p;
+    const srv=(p[uid]&&p[uid].ans)||{};for(const q in mine)if(srv[q])delete mine[q];
+    pLoaded=true;if(!s.metadata.fromCache){pServer=true;clearTimeout(timer);slow=false}render();autoCheck()},()=>{slow=true;render()});
+  onSnapshot(doc(db,'game','state'),s=>{const d=s.exists()?s.data():{};st={open:{...(d.open||{})},rev:{...(d.rev||{})},sol:{...(d.sol||{})}};stLoaded=true;render();autoCheck()},()=>{});
+  onSnapshot(collection(db,'photos'),s=>{const p={};s.forEach(d=>{const v=d.data();if(v&&typeof v.img==='string'&&v.img.startsWith('data:image/'))p[d.id]=v.img});photos=p;render()},()=>{});
 }
