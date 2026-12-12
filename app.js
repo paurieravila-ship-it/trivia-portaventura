@@ -938,8 +938,8 @@ function renderEx(){const es=$('#es');if(!es||!pLoaded)return;
     es.innerHTML=ppl.map(p=>'<label><input type="checkbox" value="'+esc(p)+'"'+(!exSel||exSel.has(p)?' checked':'')+'>'+esc(pname(p))+'</label>').join('');exQuote()}
   if(!exLoaded)return;
   const b=balances(),list=Object.keys(b).filter(p=>players[p]||b[p]).sort((x,y)=>b[y]-b[x]);const tot=exps.reduce((a,e)=>a+e.c,0);
-  let h='<p class="mut" style="margin-top:0">Total gastat: <b>'+eur(tot)+'</b> · '+exps.length+' despeses</p>';
-  h+=list.map(p=>'<div class="bl"><span>'+esc(pname(p))+(p===uid?' (tu)':'')+'</span><b class="'+(b[p]>0?'pos':b[p]<0?'neg':'')+'">'+(b[p]>0?'li deuen '+eur(b[p]):b[p]<0?'deu '+eur(-b[p]):'quadrat')+'</b></div>').join('');
+  let h='<p class="mut" style="margin-top:0">Total gastat: <b>'+eur(tot)+'</b> · '+exps.length+(exps.length===1?' despesa':' despeses')+'</p>';
+  h+=list.map(p=>'<div class="bl"><span>'+esc(pname(p))+(p===uid?' (tu)':'')+'</span><b class="'+(b[p]>0?'bpos':b[p]<0?'bneg':'')+'">'+(b[p]>0?'li deuen '+eur(b[p]):b[p]<0?'deu '+eur(-b[p]):'quadrat')+'</b></div>').join('');
   const t=settle(b);h+='<h3>Per quadrar</h3>'+(t.length?t.map(([f,to,m])=>'<p class="tr"><b>'+esc(pname(f))+'</b> → <b>'+esc(pname(to))+'</b>: '+eur(m)+'</p>').join(''):'<p class="mut">Tothom està quadrat.</p>');
   $('#bal').innerHTML=h;
   $('#exl').innerHTML=exps.length?exps.map(e=>{const d=new Date(e.t||0);return '<div class="card exi"><div><b>'+esc(e.d||'Despesa')+'</b><p class="mut" style="margin:4px 0 0">Ha pagat '+esc(pname(e.by))+' · '+e.among.length+(e.among.length===1?' persona':' persones')+' ('+eur(Math.round(e.c/e.among.length))+' c/u)<br>'+esc(e.among.map(pname).join(', '))+'<br>'+d.toLocaleDateString('ca-ES',{weekday:'short',day:'numeric'})+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</p></div><div style="text-align:right"><div class="amt">'+eur(e.c)+'</div>'+((e.cr===uid||e.by===uid||key)?'<button class="del2" data-delx="'+esc(e.id)+'" aria-label="Esborra la despesa '+esc(e.d||'')+'">×</button>':'')+'</div></div>'}).join(''):'<p class="mut">Encara no hi ha cap despesa.</p>'}
