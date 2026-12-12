@@ -695,7 +695,7 @@ const BEER='<svg class="beer" viewBox="0 0 64 64" aria-label="Líder"><path d="M
 const PH='<svg viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120 C60 120 70 30 130 30 S200 120 250 100 S320 20 360 25 S400 80 400 80" fill="none" stroke="#ffc23c" stroke-width="8" stroke-linecap="round"/><g stroke="#fff" stroke-opacity=".4" stroke-width="5"><line x1="130" y1="34" x2="130" y2="140"/><line x1="250" y1="104" x2="250" y2="140"/><line x1="360" y1="29" x2="360" y2="140"/></g></svg>';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-let gal=[],galLoaded=false,db=null,uid=ls.get('tc-uid'),players={},pLoaded=false,pServer=false,st={open:{},rev:{},sol:{}},stLoaded=false,photos={},key=null,slow=false,confirmReset=false,noCfg=false;
+const openDet=new Set();let gal=[],galLoaded=false,db=null,uid=ls.get('tc-uid'),players={},pLoaded=false,pServer=false,st={open:{},rev:{},sol:{}},stLoaded=false,photos={},key=null,slow=false,confirmReset=false,noCfg=false;
 if(!uid){uid='p'+crypto.getRandomValues(new Uint32Array(2)).join('');ls.set('tc-uid',uid)}
 const mine={}; // respostes pròpies pendents de confirmar
 const pending=new Set(),seen=new Set();
@@ -755,7 +755,7 @@ function openCard(z){const n=z.qs.filter(q=>ans(uid,q)).length;let h='<div class
   else h+='<div class="row"><button class="btn big" data-play="'+z.id+'">'+(n?'Continua ('+n+'/'+z.qs.length+')':'Comença')+'</button><span class="mut">Un cop comencis, el temps corre.</span></div>';
   return h+'</div>'}
 function revCard(z){const p=zpts(uid,z);const best=pIds().map(id=>({id,p:zpts(id,z)})).sort((a,b)=>b.p-a.p)[0];
-  let h='<div class="card qz">'+photo(z,z.ph?'':'sm')+'<span class="tag">'+esc(z.p)+'</span><h3>'+esc(z.n)+'</h3><div class="row"><span class="pts" style="color:'+(p?'var(--teal)':'var(--redk)')+'">+'+p+' punts</span>'+(best&&best.p?'<span class="mut">Millor: '+esc(pname(best.id))+' ('+best.p+')</span>':'')+'</div><details><summary>Veure respostes</summary>';
+  let h='<div class="card qz">'+photo(z,z.ph?'':'sm')+'<span class="tag">'+esc(z.p)+'</span><h3>'+esc(z.n)+'</h3><div class="row"><span class="pts" style="color:'+(p?'var(--teal)':'var(--redk)')+'">+'+p+' punts</span>'+(best&&best.p?'<span class="mut">Millor: '+esc(pname(best.id))+' ('+best.p+')</span>':'')+'</div><details data-z="'+z.id+'"'+(openDet.has(z.id)?' open':'')+'><summary>Veure respostes</summary>';
   h+=z.qs.map((qid,k)=>{const q=QM[qid],a=ans(uid,qid),s=st.sol[qid]||{};const v=qpts(a,qid);
     return '<div class="rq"><p class="q">'+(k+1)+'. '+esc(q.q)+'</p><div class="opts">'+q.o.map((o,i)=>'<div class="opt '+(i===s.c?'ok':a&&a.o===i?'ko':'')+'"><b>'+L[i]+'</b><span>'+esc(o)+'</span></div>').join('')+'</div><p class="mut" style="margin:8px 0 0">'+(a&&a.o>=0?(v?'Encert: +'+v+' punts':'Has respost '+L[a.o]+'.'):'Sense resposta (temps esgotat).')+'</p>'+(s.e?'<div class="exp">'+esc(s.e)+'</div>':'')+'</div>'}).join('');
   return h+'</details></div>'}
@@ -885,3 +885,4 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='gup'||!
   if(!players[uid]){toast('Primer tria qui ets a «Preguntes»');t.value='';return}
   toast('Pujant la foto…');try{const d=await shrinkImg(t.files[0]);const id='g'+Date.now()+crypto.getRandomValues(new Uint32Array(1))[0];
     await setDoc(doc(db,'gallery',id),{img:d,by:uid,name:pname(uid),t:Date.now()});toast('Foto penjada!')}catch(err){toast('No s\'ha pogut penjar la foto')}t.value=''});
+document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.z){d.open?openDet.add(d.dataset.z):openDet.delete(d.dataset.z)}},true);
