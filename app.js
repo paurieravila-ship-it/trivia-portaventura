@@ -727,6 +727,8 @@ const pname=id=>(players[id]&&players[id].name)||'Jugador';
 const ans=(p,q)=>(p===uid&&mine[q])||(players[p]&&players[p].ans&&players[p].ans[q]);
 const done=(p,z)=>z.qs.every(q=>ans(p,q));
 const isOpen=z=>!!st.open[z.id]&&!st.rev[z.id];
+const late=z=>!!st.rev[z.id]&&!!(players[uid]&&players[uid].extra&&players[uid].extra[z.id])&&!done(uid,z);
+const isOpenMe=z=>isOpen(z)||late(z);
 function qpts(a,q){const s=st.sol[q];if(!s||!a||a.o!==s.c)return 0;return 10+Math.round(5*Math.max(0,T*1000-(a.ms||T*1000))/(T*1000))}
 const zpts=(p,z)=>z.qs.reduce((n,q)=>n+qpts(ans(p,q),q),0);
 function scores(){return pIds().map(id=>{let pts=0,ok=0;for(const z of QZ)if(st.rev[z.id])for(const q of z.qs){const v=qpts(ans(id,q),q);pts+=v;if(v)ok++}return {id,name:pname(id),pts,ok,nq:QZ.filter(z=>st.open[z.id]&&done(id,z)).length}}).sort((a,b)=>b.pts-a.pts||b.ok-a.ok||a.name.localeCompare(b.name))}
@@ -745,10 +747,10 @@ function renderGame(){const g=$('#game');
   const me=players[uid];
   if(!me&&!pServer){g.innerHTML='<p class="mut">Comprovant si ja estàs apuntat…</p>';return}
   if(!me){if(!$('.who'))g.innerHTML=instHtml()+'<div class="card join"><h3>Qui ets?</h3><p class="mut">Toca el teu nom. Només cal fer-ho un cop.</p><div class="row who">'+(pIds().length?pIds().slice().sort((a,b)=>pname(a).localeCompare(pname(b))).map(p=>'<button class="btn ghost" data-me="'+esc(p)+'">'+esc(pname(p))+'</button>').join(''):'<p class="mut">Encara no hi ha jugadors. Demana a l\'organitzador que t\'afegeixi.</p>')+'</div></div>';return}
-  if(play){const z=ZM[play];if(!z||!isOpen(z)||done(uid,z)){stopPlay()}else{renderPlay(z);return}}
+  if(play){const z=ZM[play];if(!z||!isOpenMe(z)||done(uid,z)){stopPlay()}else{renderPlay(z);return}}
   shownQ=null;
-  const open=QZ.filter(isOpen).sort((a,b)=>st.open[a.id]-st.open[b.id]);
-  const revd=QZ.filter(z=>st.rev[z.id]).sort((a,b)=>st.rev[b.id]-st.rev[a.id]);
+  const open=QZ.filter(isOpenMe).sort((a,b)=>st.open[a.id]-st.open[b.id]);
+  const revd=QZ.filter(z=>st.rev[z.id]&&!late(z)).sort((a,b)=>st.rev[b.id]-st.rev[a.id]);
   const s=scores();const pos=s.findIndex(x=>x.id===uid)+1;const my=s.find(x=>x.id===uid);
   let h=instHtml()+'<div class="row" style="margin:0 0 14px"><span><b>'+esc(me.name)+'</b> · '+(my?my.pts:0)+' punts · '+pos+'a posició</span></div>';
   if(!open.length)h+='<div class="card empty">'+'<svg viewBox="0 0 120 80" aria-hidden="true"><path d="M5 70 C30 70 30 15 55 15 S80 70 115 60" fill="none" stroke="var(--red)" stroke-width="6" stroke-linecap="round"/><g stroke="var(--line)" stroke-width="3"><line x1="30" y1="45" x2="30" y2="78"/><line x1="55" y1="18" x2="55" y2="78"/><line x1="85" y1="50" x2="85" y2="78"/></g></svg><h3>Cap qüestionari obert</h3><p class="mut">Quan arribem a la cua d\'una atracció, l\'organitzador en llançarà un. Mentrestant, mira el rànquing.</p></div>';
