@@ -739,7 +739,7 @@ function renderGame(){const g=$('#game');
   if(!pLoaded){g.innerHTML='<p class="mut">'+(slow?'Encara no s\'ha pogut connectar amb el joc. Revisa la connexió (a la cua de vegades costa).':'Carregant el joc…')+'</p>';return}
   const me=players[uid];
   if(!me&&!pServer){g.innerHTML='<p class="mut">Comprovant si ja estàs apuntat…</p>';return}
-  if(!me){if(!$('#jname'))g.innerHTML=instHtml()+'<div class="card join"><h3>Com et dius?</h3><p class="mut">El nom que veuran els altres al rànquing.</p><form id="jf"><label for="jname" class="mut">Nom o sobrenom</label><input id="jname" maxlength="24" autocomplete="nickname" required><button class="btn" type="submit">Entra al joc</button></form></div>';return}
+  if(!me){if(!$('#jname'))g.innerHTML=instHtml()+'<div class="card join"><h3>Com et dius?</h3><p class="mut">El nom que veuran els altres al rànquing. Si ja havies entrat abans, posa exactament el mateix nom i recuperaràs el teu jugador.</p><form id="jf"><label for="jname" class="mut">Nom o sobrenom</label><input id="jname" maxlength="24" autocomplete="nickname" required><button class="btn" type="submit">Entra al joc</button></form></div>';return}
   if(play){const z=ZM[play];if(!z||!isOpen(z)||done(uid,z)){stopPlay()}else{renderPlay(z);return}}
   shownQ=null;
   const open=QZ.filter(isOpen).sort((a,b)=>st.open[a.id]-st.open[b.id]);
@@ -843,7 +843,7 @@ document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='auto'){autoOn=t.checked;ls.set('tc-auto',autoOn?'1':'0');autoCheck();return}
 });
 document.addEventListener('submit',async e=>{e.preventDefault();
-  if(e.target.id==='jf'){const n=$('#jname').value.trim().slice(0,24);if(!n||!db)return;const b=e.target.querySelector('button');b.disabled=true;
+  if(e.target.id==='jf'){const n=$('#jname').value.trim().slice(0,24);if(!n||!db)return;const norm=x=>String(x||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');const same=pIds().find(p=>p!==uid&&norm(pname(p))===norm(n));if(same){ls.set('tc-uid',same);location.reload();return}const b=e.target.querySelector('button');b.disabled=true;
     try{await setDoc(doc(db,'players',uid),{name:n,ans:{},joined:Date.now()})}catch(err){b.disabled=false;fail()}}
   if(e.target.id==='af'){const p=$('#apass').value.trim();const b=e.target.querySelector('button');b.disabled=true;
     try{key=await decrypt(p);ls.set('tc-pass',p);renderAdmin();autoCheck()}catch(err){b.disabled=false;toast('Contrasenya incorrecta')}}
