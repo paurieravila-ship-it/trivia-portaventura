@@ -2,7 +2,7 @@ import {firebaseConfig} from './config.js';
 import {initializeApp} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
 import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,doc,collection,onSnapshot,setDoc,updateDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 
-const QZ=[{"id": "hist", "n": "Història i novetats", "p": "PortAventura", "qs": ["g1", "g2", "g3", "g4", "g5", "mj1", "mj2", "cy1"]}, {"id": "sh", "n": "Shambhala", "p": "PortAventura", "qs": ["sh1", "sh2", "sh3", "sh4", "sh5", "sh6"]}, {"id": "dk", "n": "Dragon Khan", "p": "PortAventura", "qs": ["dk1", "dk2", "dk3", "dk4", "dk5"]}, {"id": "fb", "n": "Furius Baco", "p": "PortAventura", "qs": ["fb1", "fb2", "fb3", "fb4", "fb5", "fb6"]}, {"id": "hc", "n": "Hurakan Condor", "p": "PortAventura", "qs": ["hc1", "hc2", "hc3", "hc4", "hc5"]}, {"id": "un", "n": "Uncharted", "p": "PortAventura", "qs": ["un1", "un2", "un3", "un4", "un5", "un6", "un7"]}, {"id": "st", "n": "Stampida i Tomahawk", "p": "PortAventura", "qs": ["st1", "st2", "st3", "st4", "st5"]}, {"id": "ed", "n": "El Diablo", "p": "PortAventura", "qs": ["ed1", "ed2", "ed3", "ed4", "ed5", "ed6"]}, {"id": "fl", "n": "Ferrari Land", "p": "Ferrari Land", "qs": ["fl1", "fl2", "fl3", "fl4", "fl5"]}, {"id": "rf", "n": "Red Force", "p": "Ferrari Land", "qs": ["rf5", "rf6", "rf1", "rf2", "rf3", "rf4"]}, {"id": "tt", "n": "Thrill Towers", "p": "Ferrari Land", "qs": ["tt1", "tt2", "tt3"]}, {"id": "fd", "n": "Flying Dreams", "p": "Ferrari Land", "qs": ["fd1", "fd2"]}, {"id": "rl", "n": "Racing Legends", "p": "Ferrari Land", "qs": ["rl1", "rl2"]}, {"id": "mg", "n": "Maranello Grand Race", "p": "Ferrari Land", "qs": ["mg1", "mg2"]}];
+const QZ=[{"id": "hist", "n": "Història i novetats", "p": "PortAventura", "qs": ["g1", "g2", "g3", "g4", "g5", "mj1", "mj2", "cy1"]}, {"id": "sh", "ph": true, "n": "Shambhala", "p": "PortAventura", "qs": ["sh1", "sh2", "sh3", "sh4", "sh5", "sh6"]}, {"id": "dk", "ph": true, "n": "Dragon Khan", "p": "PortAventura", "qs": ["dk1", "dk2", "dk3", "dk4", "dk5"]}, {"id": "fb", "ph": true, "n": "Furius Baco", "p": "PortAventura", "qs": ["fb1", "fb2", "fb3", "fb4", "fb5", "fb6"]}, {"id": "hc", "ph": true, "n": "Hurakan Condor", "p": "PortAventura", "qs": ["hc1", "hc2", "hc3", "hc4", "hc5"]}, {"id": "un", "ph": true, "n": "Uncharted", "p": "PortAventura", "qs": ["un1", "un2", "un3", "un4", "un5", "un6", "un7"]}, {"id": "st", "ph": true, "n": "Stampida i Tomahawk", "p": "PortAventura", "qs": ["st1", "st2", "st3", "st4", "st5"]}, {"id": "ed", "ph": true, "n": "El Diablo", "p": "PortAventura", "qs": ["ed1", "ed2", "ed3", "ed4", "ed5", "ed6"]}, {"id": "fl", "n": "Ferrari Land", "p": "Ferrari Land", "qs": ["fl1", "fl2", "fl3", "fl4", "fl5"]}, {"id": "rf", "ph": true, "n": "Red Force", "p": "Ferrari Land", "qs": ["rf5", "rf6", "rf1", "rf2", "rf3", "rf4"]}, {"id": "tt", "ph": true, "n": "Thrill Towers", "p": "Ferrari Land", "qs": ["tt1", "tt2", "tt3"]}, {"id": "fd", "n": "Flying Dreams", "p": "Ferrari Land", "qs": ["fd1", "fd2"]}, {"id": "rl", "n": "Racing Legends", "p": "Ferrari Land", "qs": ["rl1", "rl2"]}, {"id": "mg", "n": "Maranello Grand Race", "p": "Ferrari Land", "qs": ["mg1", "mg2"]}];
 const Q=[
 {
 "id": "g1",
@@ -725,7 +725,10 @@ const isOpen=z=>!!st.open[z.id]&&!st.rev[z.id];
 function qpts(a,q){const s=st.sol[q];if(!s||!a||a.o!==s.c)return 0;return 10+Math.round(5*Math.max(0,T*1000-(a.ms||T*1000))/(T*1000))}
 const zpts=(p,z)=>z.qs.reduce((n,q)=>n+qpts(ans(p,q),q),0);
 function scores(){return pIds().map(id=>{let pts=0,ok=0;for(const z of QZ)if(st.rev[z.id])for(const q of z.qs){const v=qpts(ans(id,q),q);pts+=v;if(v)ok++}return {id,name:pname(id),pts,ok}}).sort((a,b)=>b.pts-a.pts||b.ok-a.ok||a.name.localeCompare(b.name))}
-function photo(z,cls){const src=photos[z.id]||('img/'+z.id+'.jpg');return '<div class="ph '+(cls||'')+'">'+PH+'<img src="'+esc(src)+'" alt="" onerror="this.remove()"></div>'}
+function photo(z,cls){if(z.ph&&!st.rev[z.id])return '<div class="ph veil '+(cls||'')+'">'+PH+'<div class="vl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>La foto es revelarà quan baixeu de l\'atracció</div></div>';
+  if(z.ph&&photos[z.id]){const t=new Date(st.rev[z.id]);const hh=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
+    return '<div class="ph ride '+(cls||'')+'"><img src="'+esc(photos[z.id])+'" alt="Foto de '+esc(z.n)+'"><span class="rl">'+esc(z.n)+'</span><span class="rt">'+hh+' · Foto nº '+(1000+QZ.indexOf(z)*137%900)+'</span></div>'}
+  return '<div class="ph '+(cls||'')+'">'+PH+'</div>'}
 
 // ---------- vista de joc ----------
 function render(){renderGame();renderRank();renderAdmin()}
@@ -748,11 +751,11 @@ function renderGame(){const g=$('#game');
   if(revd.length)h+='<h2>Ja revelats</h2>'+revd.map(revCard).join('');
   g.innerHTML=h}
 function openCard(z){const n=z.qs.filter(q=>ans(uid,q)).length;let h='<div class="card qz">'+photo(z)+'<span class="tag">'+esc(z.p)+'</span><h3>'+esc(z.n)+'</h3><p class="mut" style="margin:4px 0 0">'+z.qs.length+' preguntes · '+T+' segons cadascuna</p>';
-  if(done(uid,z)){const miss=pIds().filter(p=>!done(p,z));h+='<div class="wait">Has acabat! Esperant la resta ('+(pIds().length-miss.length)+'/'+pIds().length+')'+(miss.length?' · Falta: '+esc(miss.map(pname).join(', ')):'')+'</div>'}
+  if(done(uid,z)){const miss=pIds().filter(p=>!done(p,z));h+='<div class="wait">Has acabat! '+(z.ph?'Respostes i foto quan baixeu de l\'atracció. ':'')+'Esperant la resta ('+(pIds().length-miss.length)+'/'+pIds().length+')'+(miss.length?' · Falta: '+esc(miss.map(pname).join(', ')):'')+'</div>'}
   else h+='<div class="row"><button class="btn big" data-play="'+z.id+'">'+(n?'Continua ('+n+'/'+z.qs.length+')':'Comença')+'</button><span class="mut">Un cop comencis, el temps corre.</span></div>';
   return h+'</div>'}
 function revCard(z){const p=zpts(uid,z);const best=pIds().map(id=>({id,p:zpts(id,z)})).sort((a,b)=>b.p-a.p)[0];
-  let h='<div class="card qz">'+photo(z,'sm')+'<span class="tag">'+esc(z.p)+'</span><h3>'+esc(z.n)+'</h3><div class="row"><span class="pts" style="color:'+(p?'var(--teal)':'var(--redk)')+'">+'+p+' punts</span>'+(best&&best.p?'<span class="mut">Millor: '+esc(pname(best.id))+' ('+best.p+')</span>':'')+'</div><details><summary>Veure respostes</summary>';
+  let h='<div class="card qz">'+photo(z,z.ph?'':'sm')+'<span class="tag">'+esc(z.p)+'</span><h3>'+esc(z.n)+'</h3><div class="row"><span class="pts" style="color:'+(p?'var(--teal)':'var(--redk)')+'">+'+p+' punts</span>'+(best&&best.p?'<span class="mut">Millor: '+esc(pname(best.id))+' ('+best.p+')</span>':'')+'</div><details><summary>Veure respostes</summary>';
   h+=z.qs.map((qid,k)=>{const q=QM[qid],a=ans(uid,qid),s=st.sol[qid]||{};const v=qpts(a,qid);
     return '<div class="rq"><p class="q">'+(k+1)+'. '+esc(q.q)+'</p><div class="opts">'+q.o.map((o,i)=>'<div class="opt '+(i===s.c?'ok':a&&a.o===i?'ko':'')+'"><b>'+L[i]+'</b><span>'+esc(o)+'</span></div>').join('')+'</div><p class="mut" style="margin:8px 0 0">'+(a&&a.o>=0?(v?'Encert: +'+v+' punts':'Has respost '+L[a.o]+'.'):'Sense resposta (temps esgotat).')+'</p>'+(s.e?'<div class="exp">'+esc(s.e)+'</div>':'')+'</div>'}).join('');
   return h+'</details></div>'}
@@ -790,14 +793,14 @@ function renderAdmin(){const el=$('#adm');if(!el||$('#admin').hidden)return;
   if(!key){if(!$('#apass'))el.innerHTML='<div class="card adm-in"><h2>Panell master</h2><p>Escriu la contrasenya d\'organitzador. Només cal fer-ho un cop en aquest mòbil.</p><form id="af"><label for="apass" class="mut">Contrasenya</label><input id="apass" autocomplete="current-password" autocapitalize="none"><button class="btn" type="submit">Entra</button></form></div>';return}
   if(!stLoaded||!pLoaded){el.innerHTML='<p class="mut">Carregant…</p>';return}
   const n=pIds().length;
-  let h='<h2>Panell master</h2><div class="card"><label class="sw"><input type="checkbox" id="auto"'+(autoOn?' checked':'')+'> Revela automàticament quan tothom ha acabat</label><p class="mut" style="margin:4px 0 12px">Funciona mentre tinguis aquesta pantalla oberta. Si no, fes servir «Revela ara».</p><h3>Jugadors ('+n+')</h3><div class="pl" style="margin-top:8px">'+(n?pIds().map(id=>'<span>'+esc(pname(id))+'<button data-kick="'+esc(id)+'" aria-label="Treu '+esc(pname(id))+'">×</button></span>').join(''):'<span class="mut">Ningú encara</span>')+'</div></div>';
+  let h='<h2>Panell master</h2><div class="card"><label class="sw"><input type="checkbox" id="auto"'+(autoOn?' checked':'')+'> Revela sols els qüestionaris sense foto quan tothom ha acabat</label><p class="mut" style="margin:4px 0 12px">Els de les atraccions amb foto es revelen quan prems «Hem baixat!».</p><h3>Jugadors ('+n+')</h3><div class="pl" style="margin-top:8px">'+(n?pIds().map(id=>'<span>'+esc(pname(id))+'<button data-kick="'+esc(id)+'" aria-label="Treu '+esc(pname(id))+'">×</button></span>').join(''):'<span class="mut">Ningú encara</span>')+'</div></div>';
   for(const park of PARKS){h+='<h3 class="park">'+esc(park)+'</h3>';
     h+=QZ.filter(z=>z.p===park).map(z=>{const o=st.open[z.id],rv=st.rev[z.id];const c=pIds().filter(p=>done(p,z)).length;
       const chip=rv?'<span class="chip done">Revelat</span>':o?'<span class="chip open">En joc · '+c+'/'+n+' han acabat</span>':'<span class="chip">Bloquejat</span>';
-      const b=rv?'':o?'<button class="btn" data-rev="'+z.id+'">Revela ara</button>':'<button class="btn alt" data-open="'+z.id+'">Llança</button>';
+      const b=rv?'':o?'<button class="btn" data-rev="'+z.id+'">'+(z.ph?'Hem baixat!':'Revela ara')+'</button>':'<button class="btn alt" data-open="'+z.id+'">Llança</button>';
       const sb=o?'<button class="btn ghost" data-see="'+z.id+'">'+(seen.has(z.id)?'Amaga respostes':'Veure respostes')+'</button>':'';
-      const pb='<label class="btn ghost">'+(photos[z.id]?'Canvia foto':'Fes foto')+'<input type="file" accept="image/*" data-photo="'+z.id+'" hidden></label>'+(photos[z.id]?'<button class="btn ghost" data-unphoto="'+z.id+'">Treu foto</button>':'');
-      return '<div class="card aqz"><div class="aqh">'+photo(z,'th')+'<div><h3>'+esc(z.n)+'</h3><p class="mut" style="margin:2px 0 6px">'+z.qs.length+' preguntes</p>'+chip+'</div></div><div class="row">'+b+sb+pb+'</div>'+(seen.has(z.id)?seeBox(z):'')+'</div>'}).join('')}
+      const pb=!z.ph?'':'<label class="btn ghost">'+(photos[z.id]?'Canvia foto':'Fes foto')+'<input type="file" accept="image/*" data-photo="'+z.id+'" hidden></label>'+(photos[z.id]?'<button class="btn ghost" data-unphoto="'+z.id+'">Treu foto</button>':'');
+      return '<div class="card aqz"><div class="aqh">'+(photos[z.id]?'<div class="ph th"><img src="'+esc(photos[z.id])+'" alt=""></div>':photo(z,'th'))+'<div><h3>'+esc(z.n)+'</h3><p class="mut" style="margin:2px 0 6px">'+z.qs.length+' preguntes</p>'+chip+'</div></div><div class="row">'+b+sb+pb+'</div>'+(seen.has(z.id)?seeBox(z):'')+'</div>'}).join('')}
   h+='<div class="card"><h3>Reiniciar</h3><p class="mut">Torna a bloquejar tots els qüestionaris i esborra les respostes. Els jugadors i les fotos es mantenen.</p><button class="btn ghost" id="reset">'+(confirmReset?'Segur? Prem per confirmar':'Reinicia la partida')+'</button></div>';
   h+='<p><button class="btn ghost" id="logout">Surt del panell en aquest mòbil</button></p>';
   el.innerHTML=h}
@@ -817,7 +820,7 @@ const copy=()=>({open:{...st.open},rev:{...st.rev},sol:{...st.sol}});
 function launch(id){const n=copy();if(!n.open[id])n.open[id]=Date.now();saveState(n)}
 function reveal(id){const z=ZM[id];if(!key||!z||st.rev[id])return;pending.add(id);const n=copy();n.rev[id]=Date.now();for(const q of z.qs)if(key[q])n.sol[q]={c:key[q].c,e:key[q].e||''};saveState(n).finally(()=>pending.delete(id))}
 function autoCheck(){if(!autoOn||!key||!stLoaded||!pServer)return;const ids=pIds();if(!ids.length)return;
-  for(const z of QZ){if(!isOpen(z)||pending.has(z.id))continue;if(ids.every(p=>done(p,z)))reveal(z.id)}}
+  for(const z of QZ){if(z.ph||!isOpen(z)||pending.has(z.id))continue;if(ids.every(p=>done(p,z)))reveal(z.id)}}
 
 async function shrink(file){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
   let w=img.naturalWidth,h=img.naturalHeight;const m=1000/Math.max(w,h);if(m<1){w=Math.round(w*m);h=Math.round(h*m)}
