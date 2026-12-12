@@ -800,9 +800,9 @@ function renderAdmin(){const el=$('#adm');if(!el||$('#admin').hidden)return;
       const chip=rv?'<span class="chip done">Revelat</span>':o?'<span class="chip open">En joc · '+c+'/'+n+' han acabat</span>':'<span class="chip">Bloquejat</span>';
       const b=rv?'':o?'<button class="btn" data-rev="'+z.id+'">'+(z.ph?'Hem baixat!':'Revela ara')+'</button>':'<button class="btn alt" data-open="'+z.id+'">Llança</button>';
       const sb=o?'<button class="btn ghost" data-see="'+z.id+'">'+(seen.has(z.id)?'Amaga respostes':'Veure respostes')+'</button>':'';
-      const pb=!z.ph?'':'<button class="btn alt" data-ai="'+z.id+'">'+(gen[z.id]&&gen[z.id].open?'Tanca IA':'Foto amb IA')+'</button><label class="btn ghost">'+(photos[z.id]?'Canvia foto':'Fes foto')+'<input type="file" accept="image/*" data-photo="'+z.id+'" hidden></label>'+(photos[z.id]?'<button class="btn ghost" data-unphoto="'+z.id+'">Treu foto</button>':'');
-      return '<div class="card aqz"><div class="aqh">'+(photos[z.id]?'<div class="ph th"><img src="'+esc(photos[z.id])+'" alt=""></div>':photo(z,'th'))+'<div><h3>'+esc(z.n)+'</h3><p class="mut" style="margin:2px 0 6px">'+z.qs.length+' preguntes</p>'+chip+'</div></div><div class="row">'+b+sb+pb+'</div>'+(seen.has(z.id)?seeBox(z):'')+(z.ph&&gen[z.id]&&gen[z.id].open?genBox(z):'')+'</div>'}).join('')}
-  h+=aiBox();h+='<div class="card"><h3>Reiniciar</h3><p class="mut">Torna a bloquejar tots els qüestionaris i esborra les respostes. Els jugadors i les fotos es mantenen.</p><button class="btn ghost" id="reset">'+(confirmReset?'Segur? Prem per confirmar':'Reinicia la partida')+'</button></div>';
+      const pb=!z.ph?'':'<span class="mut" style="align-self:center">'+(photos[z.id]?'📷 Foto a punt':'Sense foto')+'</span>';
+      return '<div class="card aqz"><div class="aqh">'+photo(z,'th')+'<div><h3>'+esc(z.n)+'</h3><p class="mut" style="margin:2px 0 6px">'+z.qs.length+' preguntes</p>'+chip+'</div></div><div class="row">'+b+sb+pb+'</div>'+(seen.has(z.id)?seeBox(z):'')+'</div>'}).join('')}
+  h+='<div class="card"><h3>Reiniciar</h3><p class="mut">Torna a bloquejar tots els qüestionaris i esborra les respostes. Els jugadors i les fotos es mantenen.</p><button class="btn ghost" id="reset">'+(confirmReset?'Segur? Prem per confirmar':'Reinicia la partida')+'</button></div>';
   h+='<p><button class="btn ghost" id="logout">Surt del panell en aquest mòbil</button></p>';
   el.innerHTML=h}
 function seeBox(z){return '<div class="see">'+z.qs.map((qid,k)=>{const q=QM[qid],c=key[qid]?key[qid].c:-1;
@@ -823,48 +823,6 @@ function reveal(id){const z=ZM[id];if(!key||!z||st.rev[id])return;pending.add(id
 function autoCheck(){if(!autoOn||!key||!stLoaded||!pServer)return;const ids=pIds();if(!ids.length)return;
   for(const z of QZ){if(z.ph||!isOpen(z)||pending.has(z.id))continue;if(ids.every(p=>done(p,z)))reveal(z.id)}}
 
-async function shrink(file,max=1000,lim=700000){const url=URL.createObjectURL(file);try{const img=await new Promise((ok,ko)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=ko;i.src=url});
-  let w=img.naturalWidth,h=img.naturalHeight;const m=max/Math.max(w,h);if(m<1){w=Math.round(w*m);h=Math.round(h*m)}
-  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
-  let q=.75,d=c.toDataURL('image/jpeg',q);while(d.length>lim&&q>.3){q-=.1;d=c.toDataURL('image/jpeg',q)}return d}finally{URL.revokeObjectURL(url)}}
-
-// ---------- generador de fotos (Nano Banana) ----------
-const SCENE={
- sh:'riding a giant hyper roller coaster with no inversions, at the very top of a 76 metre hill about to drop, a Chinese-themed theme park with pagodas far below',
- dk:'riding a steel looping roller coaster with dragon theming, upside down at the top of a vertical loop, a Chinese-themed theme park around',
- fb:'riding a launched wing roller coaster with seats on both sides of the track, just launched at 135 km/h, cheeks rippling from the wind, vineyards and a Mediterranean village around',
- hc:'sitting in a 100 metre high drop tower with Mayan temple theming, seats tilted forward so they look straight down at the ground, legs dangling, one second before the drop',
- un:'riding a dark indoor roller coaster through a mysterious ancient treasure cave lit by torches, a sudden sideways drop, dramatic warm light',
- st:'riding a wooden racing roller coaster in a Far West desert town, another train racing on the parallel track next to them',
- ed:'riding a mine train roller coaster rushing through the tunnels of an old Mexican silver mine with red rocks',
- rf:'riding a red launched roller coaster climbing straight up a 112 metre vertical tower at 180 km/h, sky all around',
- tt:'sitting in a 55 metre drop tower shaped like a giant red and white engine piston, at the top about to drop'};
-const BASE='Photorealistic on-ride souvenir photo, taken by the automatic camera of the ride, front view, wide angle, sharp, daylight. The two people from the reference photos sit side by side in the same row with the lap bar down, ';
-const TAIL='. Both are absolutely terrified and screaming, eyes wide open, hair blown back by the wind, gripping the bar. Keep their faces clearly recognisable from the reference photos. No text, no logos, no watermarks.';
-const gen={};
-async function genImage(z){const g=gen[z.id];const k=ls.get('tc-gkey');if(!k)throw new Error('Falta la clau de Gemini (a dalt del panell).');
-  const model=(ls.get('tc-gmodel')||'gemini-3-pro-image-preview').trim();
-  const parts=[{text:BASE+SCENE[z.id]+TAIL}];
-  for(const f of g.files){const d=await shrink(f,768,400000);parts.push({inline_data:{mime_type:'image/jpeg',data:d.split(',')[1]}})}
-  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':k},body:JSON.stringify({contents:[{parts}],generationConfig:{responseModalities:['TEXT','IMAGE'],imageConfig:{aspectRatio:'4:3'}}})});
-  const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error((j.error&&j.error.message)||('Error '+r.status));
-  const ps=(j.candidates&&j.candidates[0]&&j.candidates[0].content&&j.candidates[0].content.parts)||[];const p=ps.find(x=>x.inlineData||x.inline_data);
-  if(!p)throw new Error('La IA no ha tornat cap imatge. Torna-ho a provar.');
-  const id=p.inlineData||p.inline_data;const blob=await (await fetch('data:'+(id.mimeType||id.mime_type||'image/png')+';base64,'+id.data)).blob();
-  return shrink(blob,1200,800000)}
-function genBox(z){const g=gen[z.id]||(gen[z.id]={files:[null,null]});const pair=(JSON.parse(ls.get('tc-pairs')||'{}'))[z.id];
-  return '<div class="gen">'+(pair?'<p><b>Parella:</b> '+esc(pair)+'</p>':'')+
-  '<div class="row" style="margin:0">'+[0,1].map(i=>'<label class="btn ghost">'+(g.files[i]?'Persona '+(i+1)+' ✓':'Foto persona '+(i+1))+'<input type="file" accept="image/*" data-face="'+z.id+':'+i+'" hidden></label>').join('')+'</div>'+
-  '<div class="row"><button class="btn alt" data-gen="'+z.id+'"'+(g.files[0]&&g.files[1]&&!g.busy?'':' disabled')+'>'+(g.busy?'Generant… (fins a 1 min)':'Genera la foto')+'</button></div>'+
-  (g.err?'<p class="note">'+esc(g.err)+'</p>':'')+
-  (g.img?'<div class="ph ride"><img src="'+g.img+'" alt=""><span class="rl">'+esc(z.n)+'</span></div><div class="row"><button class="btn" data-keep="'+z.id+'">Desa aquesta foto</button><button class="btn ghost" data-gen="'+z.id+'">Torna-ho a provar</button></div>':'')+'</div>'}
-function aiBox(){const n=ls.get('tc-names')||'';const pairs=JSON.parse(ls.get('tc-pairs')||'{}');const hasK=!!ls.get('tc-gkey');
-  return '<div class="card adm-in"><h3>Fotos amb IA (Nano Banana)</h3><p class="mut">La clau només es guarda en aquest mòbil.</p>'+
-  '<form id="gk"><label class="mut" for="gkey">Clau de Gemini'+(hasK?' (desada ✓)':'')+'</label><input id="gkey" type="password" autocomplete="off" placeholder="'+(hasK?'••••••••':'Enganxa aquí la clau')+'">'+
-  '<label class="mut" for="gmodel">Model</label><input id="gmodel" list="gmodels" value="'+esc(ls.get('tc-gmodel')||'gemini-3-pro-image-preview')+'" autocapitalize="none"><datalist id="gmodels"><option value="gemini-3-pro-image-preview"><option value="gemini-2.5-flash-image"></datalist><button class="btn" type="submit">Desa</button></form>'+
-  '<h3 style="margin-top:18px">Sorteig de parelles</h3><p class="mut">Escriu els noms, un per línia. Es repartiran 2 per atracció forta.</p><textarea id="names" rows="6">'+esc(n)+'</textarea><div class="row"><button class="btn alt" id="draw">Sorteja les parelles</button></div>'+
-  (Object.keys(pairs).length?'<div class="see">'+QZ.filter(z=>z.ph).map(z=>'<div><b>'+esc(z.n)+':</b> '+esc(pairs[z.id]||'—')+'</div>').join('')+'</div>':'')+'</div>'}
-
 // ---------- esdeveniments ----------
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
   if(t.id==='instok'){hideInst=true;ls.set('tc-inst','1');renderGame();return}
@@ -876,26 +834,17 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.dataset.open){launch(t.dataset.open);return}
   if(t.dataset.rev){reveal(t.dataset.rev);return}
   if(t.dataset.see){const id=t.dataset.see;seen.has(id)?seen.delete(id):seen.add(id);renderAdmin();return}
-  if(t.dataset.unphoto){try{await deleteDoc(doc(db,'photos',t.dataset.unphoto))}catch(err){fail()}return}
   if(t.dataset.kick){try{await deleteDoc(doc(db,'players',t.dataset.kick))}catch(err){fail()}return}
-  if(t.dataset.ai){const g=gen[t.dataset.ai]||(gen[t.dataset.ai]={files:[null,null]});g.open=!g.open;renderAdmin();return}
-  if(t.dataset.gen){const z=ZM[t.dataset.gen],g=gen[z.id];g.busy=true;g.err='';renderAdmin();try{g.img=await genImage(z)}catch(err){g.err=String(err.message||err)}g.busy=false;renderAdmin();return}
-  if(t.dataset.keep){const id=t.dataset.keep,g=gen[id];try{await setDoc(doc(db,'photos',id),{img:g.img,t:Date.now()});g.img=null;g.open=false;toast('Foto desada');renderAdmin()}catch(err){fail()}return}
-  if(t.id==='draw'){const v=$('#names').value;ls.set('tc-names',v);const ns=v.split('\n').map(x=>x.trim()).filter(Boolean);for(let i=ns.length-1;i>0;i--){const j=crypto.getRandomValues(new Uint32Array(1))[0]%(i+1);[ns[i],ns[j]]=[ns[j],ns[i]]}
-    const rides=QZ.filter(z=>z.ph);const per=Math.ceil(ns.length/rides.length)||2;const pairs={};rides.forEach((z,i)=>{const g=ns.slice(i*per,i*per+per);if(g.length)pairs[z.id]=g.join(' i ')});ls.set('tc-pairs',JSON.stringify(pairs));renderAdmin();toast('Parelles sortejades');return}
   if(t.id==='logout'){key=null;ls.del('tc-pass');renderAdmin();return}
   if(t.id==='reset'){if(!confirmReset){confirmReset=true;renderAdmin();setTimeout(()=>{confirmReset=false;renderAdmin()},5000);return}
     confirmReset=false;await saveState({open:{},rev:{},sol:{}});for(const id of pIds()){try{await setDoc(doc(db,'players',id),{name:pname(id),ans:{},joined:players[id].joined||Date.now()})}catch(err){fail()}}toast('Partida reiniciada')}
 });
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.id==='auto'){autoOn=t.checked;ls.set('tc-auto',autoOn?'1':'0');autoCheck();return}
-  if(t.dataset.face&&t.files&&t.files[0]){const [id,i]=t.dataset.face.split(':');const g=gen[id]||(gen[id]={files:[null,null],open:true});g.files[+i]=t.files[0];renderAdmin();return}
-  if(t.dataset.photo&&t.files&&t.files[0]){toast('Pujant la foto…');try{const d=await shrink(t.files[0]);await setDoc(doc(db,'photos',t.dataset.photo),{img:d,t:Date.now()});toast('Foto desada')}catch(err){toast('No s\'ha pogut pujar la foto')}t.value=''}
 });
 document.addEventListener('submit',async e=>{e.preventDefault();
   if(e.target.id==='jf'){const n=$('#jname').value.trim().slice(0,24);if(!n||!db)return;const b=e.target.querySelector('button');b.disabled=true;
     try{await setDoc(doc(db,'players',uid),{name:n,ans:{},joined:Date.now()})}catch(err){b.disabled=false;fail()}}
-  if(e.target.id==='gk'){const k=$('#gkey').value.trim();if(k)ls.set('tc-gkey',k);ls.set('tc-gmodel',$('#gmodel').value.trim()||'gemini-3-pro-image-preview');toast('Desat en aquest mòbil');renderAdmin();return}
   if(e.target.id==='af'){const p=$('#apass').value.trim();const b=e.target.querySelector('button');b.disabled=true;
     try{key=await decrypt(p);ls.set('tc-pass',p);renderAdmin();autoCheck()}catch(err){b.disabled=false;toast('Contrasenya incorrecta')}}
 });
