@@ -695,7 +695,7 @@ const BEER='<svg class="beer" viewBox="0 0 64 64" aria-label="Líder"><path d="M
 const PH='<svg viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true"><path d="M0 120 C60 120 70 30 130 30 S200 120 250 100 S320 20 360 25 S400 80 400 80" fill="none" stroke="#ffc23c" stroke-width="8" stroke-linecap="round"/><g stroke="#fff" stroke-opacity=".4" stroke-width="5"><line x1="130" y1="34" x2="130" y2="140"/><line x1="250" y1="104" x2="250" y2="140"/><line x1="360" y1="29" x2="360" y2="140"/></g></svg>';
 const ls={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 
-const openDet=new Set();let gal=[],galLoaded=false,db=null,uid=ls.get('tc-uid'),players={},pLoaded=false,pServer=false,st={open:{},rev:{},sol:{}},stLoaded=false,photos={},key=null,slow=false,confirmReset=false,noCfg=false;
+const openDet=new Set();let exps=[],exLoaded=false,exSel=null,exPeople='';let gal=[],galLoaded=false,db=null,uid=ls.get('tc-uid'),players={},pLoaded=false,pServer=false,st={open:{},rev:{},sol:{}},stLoaded=false,photos={},key=null,slow=false,confirmReset=false,noCfg=false;
 if(!uid){uid='p'+crypto.getRandomValues(new Uint32Array(2)).join('');ls.set('tc-uid',uid)}
 const mine={}; // respostes pròpies pendents de confirmar
 const pending=new Set(),seen=new Set();
@@ -715,7 +715,7 @@ let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const b=$('#instbtn');if(b)b.hidden=false});
 if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>{const up=()=>r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()});setInterval(up,300000)}).catch(()=>{})}
 
-function route(){const h=(location.hash||'#joc').slice(1);const t=['joc','ranking','fotos','regles','admin'].includes(h)?h:'joc';
+function route(){const h=(location.hash||'#joc').slice(1);const t=['joc','ranking','fotos','comptes','regles','admin'].includes(h)?h:'joc';
   for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==t;
   for(const a of document.querySelectorAll('nav a'))a.dataset.t===t?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current');
   if(t==='admin')renderAdmin()}
@@ -738,7 +738,7 @@ function photo(z,cls){if(z.ph&&!st.rev[z.id])return '<div class="ph veil '+(cls|
   return '<div class="ph '+(cls||'')+'">'+PH+'</div>'}
 
 // ---------- vista de joc ----------
-function render(){renderGame();renderRank();renderAdmin();renderGal()}
+function render(){renderGame();renderRank();renderAdmin();renderGal();renderEx()}
 function instHtml(){if(hideInst)return '';return document.getElementById('inst').innerHTML.replace('id="instbtn" hidden','id="instbtn"'+(deferred?'':' hidden'))}
 
 function renderGame(){const g=$('#game');
@@ -868,6 +868,7 @@ if(!firebaseConfig){noCfg=true;render()}else{
     const srv=(p[uid]&&p[uid].ans)||{};for(const q in mine)if(srv[q])delete mine[q];
     pLoaded=true;if(!s.metadata.fromCache){pServer=true;clearTimeout(timer);slow=false}render();autoCheck()},()=>{slow=true;render()});
   onSnapshot(doc(db,'game','state'),s=>{const d=s.exists()?s.data():{};st={open:{...(d.open||{})},rev:{...(d.rev||{})},sol:{...(d.sol||{})}};stLoaded=true;render();autoCheck()},()=>{});
+  onSnapshot(collection(db,'expenses'),s=>{const a=[];s.forEach(d=>{const v=d.data();if(v&&Number.isInteger(v.c)&&v.c>0&&Array.isArray(v.among)&&v.among.length)a.push({id:d.id,...v})});exps=a.sort((x,y)=>(y.t||0)-(x.t||0));exLoaded=true;renderEx()},()=>{});
   onSnapshot(collection(db,'gallery'),s=>{const g=[];s.forEach(d=>{const v=d.data();if(v&&typeof v.img==='string'&&v.img.startsWith('data:image/'))g.push({id:d.id,...v})});gal=g.sort((x,y)=>(y.t||0)-(x.t||0));galLoaded=true;renderGal()},()=>{});
   onSnapshot(collection(db,'photos'),s=>{const p={};s.forEach(d=>{const v=d.data();if(v&&typeof v.img==='string'&&v.img.startsWith('data:image/'))p[d.id]=v.img});photos=p;render()},()=>{});
 }
@@ -923,3 +924,32 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-orig
   if(e.target.closest('[data-nmx]')||e.target.id==='nmd'){$('#nmd').close();return}
   const ed=e.target.closest('[data-eorig]');if(ed&&key){const id=ed.dataset.eorig;const t=prompt('Origen o història del nom de '+pname(id)+' (es veurà al rànquing):',(players[id]&&players[id].orig)||'');if(t===null)return;
     try{await updateDoc(doc(db,'players',id),{orig:t.trim().slice(0,300)});toast('Desat')}catch(err){fail()}}});
+
+// ---------- comptes ----------
+const eur=c=>(c/100).toLocaleString('ca-ES',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+function parseEur(v){v=String(v||'').trim().replace(/\s|€/g,'');if(/,\d{1,2}$/.test(v))v=v.replace(/\./g,'').replace(',','.');else v=v.replace(/,/g,'');const n=Number(v);return Number.isFinite(n)&&n>0&&n<100000?Math.round(n*100):0}
+function shares(e){const n=e.among.length,base=Math.floor(e.c/n);let r=e.c-base*n;return e.among.map(p=>base+(r-->0?1:0))}
+function balances(){const b={};for(const p of pIds())b[p]=0;for(const e of exps){b[e.by]=(b[e.by]||0)+e.c;shares(e).forEach((v,i)=>{const p=e.among[i];b[p]=(b[p]||0)-v})}return b}
+function settle(b){const cr=[],db=[];for(const [p,v] of Object.entries(b)){if(v>0)cr.push([p,v]);else if(v<0)db.push([p,-v])}cr.sort((x,y)=>y[1]-x[1]);db.sort((x,y)=>y[1]-x[1]);const t=[];let i=0,j=0;while(i<db.length&&j<cr.length){const m=Math.min(db[i][1],cr[j][1]);if(m>0)t.push([db[i][0],cr[j][0],m]);db[i][1]-=m;cr[j][1]-=m;if(!db[i][1])i++;if(!cr[j][1])j++}return t}
+function exQuote(){const el=$('#eq');if(!el)return;const n=$('#es')?$('#es').querySelectorAll('input:checked').length:0,c=parseEur($('#ea')&&$('#ea').value);el.textContent=n?(n+(n===1?' persona':' persones')+(c?' · '+eur(Math.round(c/n))+' cadascú':'')):'Tria entre qui es divideix.'}
+function renderEx(){const es=$('#es');if(!es||!pLoaded)return;
+  const ppl=pIds().slice().sort((a,b)=>pname(a).localeCompare(pname(b)));const sig=ppl.map(p=>p+':'+pname(p)).join('|');
+  if(sig!==exPeople){exPeople=sig;const sel=$('#ep'),cur=sel.value||uid;sel.innerHTML=ppl.map(p=>'<option value="'+esc(p)+'">'+esc(pname(p))+'</option>').join('');if(ppl.includes(cur))sel.value=cur;
+    es.innerHTML=ppl.map(p=>'<label><input type="checkbox" value="'+esc(p)+'"'+(!exSel||exSel.has(p)?' checked':'')+'>'+esc(pname(p))+'</label>').join('');exQuote()}
+  if(!exLoaded)return;
+  const b=balances(),list=Object.keys(b).filter(p=>players[p]||b[p]).sort((x,y)=>b[y]-b[x]);const tot=exps.reduce((a,e)=>a+e.c,0);
+  let h='<p class="mut" style="margin-top:0">Total gastat: <b>'+eur(tot)+'</b> · '+exps.length+' despeses</p>';
+  h+=list.map(p=>'<div class="bl"><span>'+esc(pname(p))+(p===uid?' (tu)':'')+'</span><b class="'+(b[p]>0?'pos':b[p]<0?'neg':'')+'">'+(b[p]>0?'li deuen '+eur(b[p]):b[p]<0?'deu '+eur(-b[p]):'quadrat')+'</b></div>').join('');
+  const t=settle(b);h+='<h3>Per quadrar</h3>'+(t.length?t.map(([f,to,m])=>'<p class="tr"><b>'+esc(pname(f))+'</b> → <b>'+esc(pname(to))+'</b>: '+eur(m)+'</p>').join(''):'<p class="mut">Tothom està quadrat.</p>');
+  $('#bal').innerHTML=h;
+  $('#exl').innerHTML=exps.length?exps.map(e=>{const d=new Date(e.t||0);return '<div class="card exi"><div><b>'+esc(e.d||'Despesa')+'</b><p class="mut" style="margin:4px 0 0">Ha pagat '+esc(pname(e.by))+' · '+e.among.length+(e.among.length===1?' persona':' persones')+' ('+eur(Math.round(e.c/e.among.length))+' c/u)<br>'+esc(e.among.map(pname).join(', '))+'<br>'+d.toLocaleDateString('ca-ES',{weekday:'short',day:'numeric'})+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</p></div><div style="text-align:right"><div class="amt">'+eur(e.c)+'</div>'+((e.cr===uid||e.by===uid||key)?'<button class="del2" data-delx="'+esc(e.id)+'" aria-label="Esborra la despesa '+esc(e.d||'')+'">×</button>':'')+'</div></div>'}).join(''):'<p class="mut">Encara no hi ha cap despesa.</p>'}
+document.addEventListener('input',e=>{if(e.target.id==='ea')exQuote()});
+document.addEventListener('change',e=>{if(e.target.closest&&e.target.closest('#es')){exSel=new Set([...$('#es').querySelectorAll('input:checked')].map(i=>i.value));exQuote()}});
+document.addEventListener('click',async e=>{const a=e.target.closest('[data-exall]');if(a){const on=a.dataset.exall==='1';for(const i of $('#es').querySelectorAll('input'))i.checked=on;exSel=on?null:new Set();exQuote();return}
+  const x=e.target.closest('[data-delx]');if(x){const ex=exps.find(v=>v.id===x.dataset.delx);if(!ex||!confirm('Vols esborrar «'+(ex.d||'Despesa')+'» ('+eur(ex.c)+')?'))return;try{await deleteDoc(doc(db,'expenses',ex.id));toast('Despesa esborrada')}catch(err){fail()}}});
+document.addEventListener('submit',async e=>{if(e.target.id!=='ef')return;e.preventDefault();
+  if(!players[uid]){toast('Primer tria qui ets a «Preguntes»');return}
+  const d=$('#ec').value.trim().slice(0,60),c=parseEur($('#ea').value),by=$('#ep').value,among=[...$('#es').querySelectorAll('input:checked')].map(i=>i.value);
+  if(!d){toast('Posa un concepte');return}if(!c){toast('Import no vàlid');return}if(!among.length){toast('Tria entre qui es divideix');return}if(!players[by]){toast('Tria qui ha pagat');return}
+  const b=e.target.querySelector('button:not([type])');b.disabled=true;const id='x'+crypto.getRandomValues(new Uint32Array(2)).join('');
+  try{await setDoc(doc(db,'expenses',id),{d,c,by,among,t:Date.now(),cr:uid});$('#ec').value='';$('#ea').value='';if(players[uid])$('#ep').value=uid;exQuote();toast('Despesa afegida: '+eur(c))}catch(err){fail()}finally{b.disabled=false}});
