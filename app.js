@@ -708,7 +708,7 @@ function fail(){toast('No s\'ha pogut desar. Revisa la connexió i torna-ho a pr
 
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;const b=$('#instbtn');if(b)b.hidden=false});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator){const had=!!navigator.serviceWorker.controller;let rl=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>{const up=()=>r.update().catch(()=>{});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()});setInterval(up,300000)}).catch(()=>{})}
 
 function route(){const h=(location.hash||'#joc').slice(1);const t=['joc','ranking','regles','admin'].includes(h)?h:'joc';
   for(const s of document.querySelectorAll('main>section'))s.hidden=s.id!==t;
