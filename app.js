@@ -786,7 +786,7 @@ function renderRank(){const el=$('#rank');if(!pLoaded)return;
   const s=scores();if(!s.length){el.innerHTML='<p class="mut">Encara no hi ha ningú apuntat.</p>';return}
   const max=Math.max(1,...s.map(x=>x.pts));const nRev=QZ.filter(z=>st.rev[z.id]).length,nOpen=QZ.filter(z=>st.open[z.id]).length;let pos=0,last=null;
   el.innerHTML='<p class="mut">'+nRev+' de '+QZ.length+' qüestionaris revelats · '+s.length+' jugadors</p>'+s.map((x,i)=>{if(!last||x.pts!==last.pts||x.ok!==last.ok)pos=i+1;last=x;
-    return '<div class="rk'+(x.id===uid?' me':'')+'"><span class="pos">'+pos+'</span><span class="nm">'+esc(x.name)+(pos===1&&x.pts>0?BEER:'')+'</span><span class="pts">'+x.pts+'</span><span class="bar"><i style="width:'+(x.pts/max*100)+'%"></i></span><span class="mut" style="grid-column:2/4">'+x.ok+' encerts · '+x.nq+'/'+nOpen+' quiz fets</span></div>'}).join('')}
+    return '<div class="rk'+(x.id===uid?' me':'')+'"><span class="pos">'+pos+'</span><button class="nm nmb" data-orig="'+esc(x.id)+'">'+esc(x.name)+(pos===1&&x.pts>0?BEER:'')+'</button><span class="pts">'+x.pts+'</span><span class="bar"><i style="width:'+(x.pts/max*100)+'%"></i></span><span class="mut" style="grid-column:2/4">'+x.ok+' encerts · '+x.nq+'/'+nOpen+' quiz fets</span></div>'}).join('')}
 
 // ---------- panell master ----------
 function renderAdmin(){const el=$('#adm');if(!el||$('#admin').hidden)return;
@@ -794,7 +794,7 @@ function renderAdmin(){const el=$('#adm');if(!el||$('#admin').hidden)return;
   if(!key){if(!$('#apass'))el.innerHTML='<div class="card adm-in"><h2>Panell master</h2><p>Escriu la contrasenya d\'organitzador. Només cal fer-ho un cop en aquest mòbil.</p><form id="af"><label for="apass" class="mut">Contrasenya</label><input id="apass" autocomplete="current-password" autocapitalize="none"><button class="btn" type="submit">Entra</button></form></div>';return}
   if(!stLoaded||!pLoaded){el.innerHTML='<p class="mut">Carregant…</p>';return}
   const n=pIds().length;
-  let h='<h2>Panell master</h2><div class="card"><label class="sw"><input type="checkbox" id="auto"'+(autoOn?' checked':'')+'> Revela sols els qüestionaris sense foto quan tothom ha acabat</label><p class="mut" style="margin:4px 0 12px">Els de les atraccions amb foto es revelen quan prems «Hem baixat!».</p><h3>Jugadors ('+n+')</h3><div class="pl" style="margin-top:8px">'+(n?pIds().map(id=>'<span>'+esc(pname(id))+'<button data-kick="'+esc(id)+'" aria-label="Treu '+esc(pname(id))+'">×</button></span>').join(''):'<span class="mut">Ningú encara</span>')+'</div><form id="addp" class="row"><input id="newp" maxlength="24" placeholder="Nom del jugador" autocomplete="off" style="flex:1;min-width:150px"><button class="btn" type="submit">Afegeix</button></form></div>';
+  let h='<h2>Panell master</h2><div class="card"><label class="sw"><input type="checkbox" id="auto"'+(autoOn?' checked':'')+'> Revela sols els qüestionaris sense foto quan tothom ha acabat</label><p class="mut" style="margin:4px 0 12px">Els de les atraccions amb foto es revelen quan prems «Hem baixat!».</p><h3>Jugadors ('+n+')</h3><div class="pl" style="margin-top:8px">'+(n?pIds().map(id=>'<span>'+esc(pname(id))+'<button data-eorig="'+esc(id)+'" aria-label="Escriu l\'origen del nom de '+esc(pname(id))+'">✎</button><button data-kick="'+esc(id)+'" aria-label="Treu '+esc(pname(id))+'">×</button></span>').join(''):'<span class="mut">Ningú encara</span>')+'</div><form id="addp" class="row"><input id="newp" maxlength="24" placeholder="Nom del jugador" autocomplete="off" style="flex:1;min-width:150px"><button class="btn" type="submit">Afegeix</button></form></div>';
   for(const park of PARKS){h+='<h3 class="park">'+esc(park)+'</h3>';
     h+=QZ.filter(z=>z.p===park).map(z=>{const o=st.open[z.id],rv=st.rev[z.id];const c=pIds().filter(p=>done(p,z)).length;
       const chip=rv?'<span class="chip done">Revelat</span>':o?'<span class="chip open">En joc · '+c+'/'+n+' han acabat</span>':'<span class="chip">Bloquejat</span>';
@@ -889,3 +889,29 @@ document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='gup'||!
   toast('Pujant la foto…');try{const d=await shrinkImg(t.files[0]);const id='g'+Date.now()+crypto.getRandomValues(new Uint32Array(1))[0];
     await setDoc(doc(db,'gallery',id),{img:d,by:uid,name:pname(uid),t:Date.now()});toast('Foto penjada!')}catch(err){toast('No s\'ha pogut penjar la foto')}t.value=''});
 document.addEventListener('toggle',e=>{const d=e.target;if(d.tagName==='DETAILS'&&d.dataset.z){d.open?openDet.add(d.dataset.z):openDet.delete(d.dataset.z)}},true);
+
+// ---------- origen dels noms ----------
+const ORIG={
+ pau:['Del llatí <i>Paulus</i>, «petit» o «humil».','És el nom de sant Pau, l\'apòstol que va escampar el cristianisme per mig Mediterrani.'],
+ paula:['Femení de Pau, del llatí <i>Paulus</i>: «petita», «humil».','Va ser un nom de família de la noblesa romana (els <i>Paulli</i>).'],
+ maria:['De l\'hebreu <i>Miryam</i>. L\'origen és discutit: potser de l\'egipci <i>mry</i>, «estimada».','Un dels noms més posats de tots els temps a Catalunya.'],
+ mar:['Del llatí <i>mare</i>, «mar». Sovint és la forma curta de Maria del Mar, la Mare de Déu del Mar.','La basílica de Santa Maria del Mar, al Born, la van pagar els mariners i descarregadors del port.'],
+ gerard:['Germànic: <i>ger</i> «llança» + <i>hard</i> «fort». És a dir, «fort amb la llança».','Un nom de guerrer: perfecte per a una muntanya russa.'],
+ ramon:['Germànic <i>Raginmund</i>: <i>ragin</i> «consell» + <i>mund</i> «protecció». «El que protegeix amb bon consell».','El portaven els comtes de Barcelona: Ramon Berenguer I, II, III, IV…'],
+ octavi:['Del llatí <i>Octavius</i>, de <i>octavus</i>: «el vuitè».','A Roma es posava al vuitè fill. Octavi August va ser el primer emperador.'],
+ lluc:['Del grec <i>Loukás</i>, «de Lucània» (sud d\'Itàlia). S\'associa amb el llatí <i>lux</i>, «llum».','Sant Lluc és l\'evangelista patró dels metges i dels pintors.'],
+ biel:['Forma curta de Gabriel, de l\'hebreu: «Déu és la meva força».','És molt típic de Mallorca.'],
+ queralt:['Ve del santuari de la Mare de Déu de Queralt, a Berga. Probablement de <i>quer</i> «roca, penya» + <i>alt</i>: «la roca alta».','Un nom ben català que no trobaràs gaire fora d\'aquí.'],
+ laia:['Diminutiu d\'Eulàlia, del grec <i>eulalos</i>: «la que parla bé».','Santa Eulàlia és la copatrona de Barcelona, amb les seves 13 oques a la Catedral.'],
+ ari:['Normalment és la forma curta d\'Ariadna, del grec: «la molt pura».','Ariadna va donar el fil a Teseu per sortir del laberint del Minotaure.'],
+ carli:['Diminutiu de Carla o Carles, del germànic <i>karl</i>: «home lliure».','D\'aquí ve Carlemany, Carolus Magnus.'],
+ cabanas:['Cognom que ve de <i>cabana</i>, del llatí tardà <i>capanna</i>: «barraca».','Com a renom: el de la cabana. Ideal per fer cua sota teulada.'],
+};
+const NICK='És un sobrenom de la colla. Segur que hi ha una història darrere… pregunta-li!';
+const nrm=x=>String(x||'').trim().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'');
+function origHtml(id){const p=players[id]||{};const n=p.name||'';const k=nrm(n).split(/\s+/)[0];const o=ORIG[k];
+  return '<h3>'+esc(n)+'</h3>'+(p.orig?'<p class="own"><b>La història:</b> '+esc(p.orig)+'</p>':'')+(o?'<p>'+o[0]+'</p><p class="mut">'+o[1]+'</p>':(p.orig?'':'<p>'+NICK+'</p>'))}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-orig]');if(b){const d=$('#nmd');d.querySelector('.nmc').innerHTML=origHtml(b.dataset.orig);d.showModal();return}
+  if(e.target.closest('[data-nmx]')||e.target.id==='nmd'){$('#nmd').close();return}
+  const ed=e.target.closest('[data-eorig]');if(ed&&key){const id=ed.dataset.eorig;const t=prompt('Origen o història del nom de '+pname(id)+' (es veurà al rànquing):',(players[id]&&players[id].orig)||'');if(t===null)return;
+    try{await updateDoc(doc(db,'players',id),{orig:t.trim().slice(0,300)});toast('Desat')}catch(err){fail()}}});
