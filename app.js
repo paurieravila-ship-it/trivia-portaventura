@@ -878,8 +878,11 @@ async function shrinkImg(file,max=1400,lim=650000){const url=URL.createObjectURL
   const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(img,0,0,w,h);
   let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>lim&&q>.35){q-=.08;d=c.toDataURL('image/jpeg',q)}
   if(d.length>lim){c.width=Math.round(w*.7);c.height=Math.round(h*.7);c.getContext('2d').drawImage(img,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',.7)}return d}finally{URL.revokeObjectURL(url)}}
-document.addEventListener('click',async e=>{const im=e.target.closest('[data-big]');if(im){const d=$('#lb');d.querySelector('img').src=im.src;d.showModal();return}
-  if(e.target.id==='lb'||e.target.closest('#lb')){$('#lb').close();return}
+let lbI=0;function lbShow(i){if(!gal.length)return;lbI=(i+gal.length)%gal.length;const d=$('#lb'),g=gal[lbI];d.querySelector('img').src=g.img;d.querySelector('.lbc').textContent=(g.name||'')+' · '+(lbI+1)+'/'+gal.length;d.querySelector('.lbp').hidden=d.querySelector('.lbn').hidden=gal.length<2}
+{let x0=null,y0=0;const d=document.getElementById('lb');d.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});d.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))lbShow(lbI+(dx<0?1:-1));else if(dy>90)d.close()});d.addEventListener('cancel',()=>{});addEventListener('keydown',e=>{if(!d.open)return;if(e.key==='ArrowRight')lbShow(lbI+1);if(e.key==='ArrowLeft')lbShow(lbI-1)})}
+document.addEventListener('click',async e=>{const im=e.target.closest('[data-big]');if(im){lbShow(gal.findIndex(g=>g.id===im.dataset.big));$('#lb').showModal();return}
+  const lb=e.target.closest('[data-lb]');if(lb){const k=lb.dataset.lb;if(k==='x')$('#lb').close();else lbShow(lbI+(k==='n'?1:-1));return}
+  if(e.target.id==='lb'){$('#lb').close();return}
   const b=e.target.closest('[data-delg]');if(b){if(!confirm('Vols esborrar aquesta foto?'))return;try{await deleteDoc(doc(db,'gallery',b.dataset.delg));toast('Foto esborrada')}catch(err){fail()}}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='gup'||!t.files||!t.files[0])return;
   if(!players[uid]){toast('Primer tria qui ets a «Preguntes»');t.value='';return}
