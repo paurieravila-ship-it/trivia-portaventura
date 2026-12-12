@@ -861,3 +861,6 @@ if(!firebaseConfig){noCfg=true;render()}else{
   onSnapshot(doc(db,'game','state'),s=>{const d=s.exists()?s.data():{};st={open:{...(d.open||{})},rev:{...(d.rev||{})},sol:{...(d.sol||{})}};stLoaded=true;render();autoCheck()},()=>{});
   onSnapshot(collection(db,'photos'),s=>{const p={};s.forEach(d=>{const v=d.data();if(v&&typeof v.img==='string'&&v.img.startsWith('data:image/'))p[d.id]=v.img});photos=p;render()},()=>{});
 }
+
+// accés amagat al panell: 5 tocs seguits al títol
+{let n=0,t=0;document.querySelector('header h1').addEventListener('click',()=>{const now=Date.now();n=now-t<800?n+1:1;t=now;if(n>=5){n=0;location.hash='#admin'}})}
