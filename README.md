@@ -1,4 +1,4 @@
-# CuaQuiz · Trivia a la cua
+# AdrenaQuiz · Trivia a la cua
 
 Joc de preguntes per fer temps a les cues de PortAventura. Desenvolupat per bitamida.
 
