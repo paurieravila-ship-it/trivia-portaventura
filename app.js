@@ -703,6 +703,11 @@ let play=null,shownQ=null,tick=null,lock=false;
 let autoOn=ls.get('tc-auto')!=='0',hideInst=ls.get('tc-inst')==='1'||matchMedia('(display-mode: standalone)').matches||navigator.standalone;
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DLI='<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+function dlImg(src,name){try{const m=/^data:([^;,]+)(;base64)?,(.*)$/.exec(src);let b;if(m){const raw=m[2]?atob(m[3]):decodeURIComponent(m[3]),u8=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)u8[i]=raw.charCodeAt(i);b=new Blob([u8],{type:m[1]})}else{const a=document.createElement('a');a.href=src;a.download='';a.target='_blank';a.click();return}
+  const ext=b.type.includes('png')?'png':b.type.includes('webp')?'webp':'jpg',fn=('AdrenaQuiz-'+name).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w-]+/g,'-')+'.'+ext,f=new File([b],fn,{type:b.type});
+  if(/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)&&navigator.canShare&&navigator.canShare({files:[f]})){navigator.share({files:[f]}).catch(()=>{});return}
+  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=fn;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}catch(err){toast('No s\'ha pogut descarregar la foto')}}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(tt);tt=setTimeout(()=>t.style.display='none',3500)}
 function fail(){toast('No s\'ha pogut desar. Revisa la connexió i torna-ho a provar.')}
 
@@ -727,7 +732,7 @@ const zpts=(p,z)=>z.qs.reduce((n,q)=>n+qpts(ans(p,q),q),0);
 function scores(){return pIds().map(id=>{let pts=0,ok=0;for(const z of QZ)if(st.rev[z.id])for(const q of z.qs){const v=qpts(ans(id,q),q);pts+=v;if(v)ok++}return {id,name:pname(id),pts,ok,nq:QZ.filter(z=>st.open[z.id]&&done(id,z)).length}}).sort((a,b)=>b.pts-a.pts||b.ok-a.ok||a.name.localeCompare(b.name))}
 function photo(z,cls){if(z.ph&&!st.rev[z.id])return '<div class="ph veil '+(cls||'')+'">'+PH+'<div class="vl"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3l2-2h6l2 2h3v12H4z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg>La foto es revelarà quan baixeu de l\'atracció</div></div>';
   if(z.ph&&photos[z.id]){const t=new Date(st.rev[z.id]);const hh=String(t.getHours()).padStart(2,'0')+':'+String(t.getMinutes()).padStart(2,'0');
-    return '<div class="ph ride '+(cls||'')+'"><img src="'+esc(photos[z.id])+'" alt="Foto de '+esc(z.n)+'"><span class="rl">'+esc(z.n)+'</span><span class="rt">'+hh+' · Foto nº '+(1000+QZ.indexOf(z)*137%900)+'</span></div>'}
+    return '<div class="ph ride '+(cls||'')+'"><img src="'+esc(photos[z.id])+'" alt="Foto de '+esc(z.n)+'"><span class="rl">'+esc(z.n)+'</span><span class="rt">'+hh+' · Foto nº '+(1000+QZ.indexOf(z)*137%900)+'</span>'+(cls&&cls.includes('th')?'':'<button class="dlb" data-dlr="'+esc(z.id)+'" aria-label="Descarrega la foto de '+esc(z.n)+'">'+DLI+'</button>')+'</div>'}
   return '<div class="ph '+(cls||'')+'">'+PH+'</div>'}
 
 // ---------- vista de joc ----------
@@ -880,8 +885,9 @@ async function shrinkImg(file,max=1400,lim=650000){const url=URL.createObjectURL
   if(d.length>lim){c.width=Math.round(w*.7);c.height=Math.round(h*.7);c.getContext('2d').drawImage(img,0,0,c.width,c.height);d=c.toDataURL('image/jpeg',.7)}return d}finally{URL.revokeObjectURL(url)}}
 let lbI=0;function lbShow(i){if(!gal.length)return;lbI=(i+gal.length)%gal.length;const d=$('#lb'),g=gal[lbI];d.querySelector('img').src=g.img;d.querySelector('.lbc').textContent=(g.name||'')+' · '+(lbI+1)+'/'+gal.length;d.querySelector('.lbp').hidden=d.querySelector('.lbn').hidden=gal.length<2}
 {let x0=null,y0=0;const d=document.getElementById('lb');d.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});d.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>50&&Math.abs(dx)>Math.abs(dy))lbShow(lbI+(dx<0?1:-1));else if(dy>90)d.close()});d.addEventListener('cancel',()=>{});addEventListener('keydown',e=>{if(!d.open)return;if(e.key==='ArrowRight')lbShow(lbI+1);if(e.key==='ArrowLeft')lbShow(lbI-1)})}
+document.addEventListener('click',e=>{const r=e.target.closest('[data-dlr]');if(!r)return;e.preventDefault();e.stopPropagation();const z=QZ.find(q=>q.id===r.dataset.dlr);if(photos[r.dataset.dlr])dlImg(photos[r.dataset.dlr],z?z.n:'atraccio')},true);
 document.addEventListener('click',async e=>{const im=e.target.closest('[data-big]');if(im){lbShow(gal.findIndex(g=>g.id===im.dataset.big));$('#lb').showModal();return}
-  const lb=e.target.closest('[data-lb]');if(lb){const k=lb.dataset.lb;if(k==='x')$('#lb').close();else lbShow(lbI+(k==='n'?1:-1));return}
+  const lb=e.target.closest('[data-lb]');if(lb){const k=lb.dataset.lb;if(k==='x')$('#lb').close();else if(k==='d'){const g=gal[lbI];if(g)dlImg(g.img,'foto-'+(g.name||'')+'-'+(lbI+1))}else lbShow(lbI+(k==='n'?1:-1));return}
   if(e.target.id==='lb'){$('#lb').close();return}
   const b=e.target.closest('[data-delg]');if(b){if(!confirm('Vols esborrar aquesta foto?'))return;try{await deleteDoc(doc(db,'gallery',b.dataset.delg));toast('Foto esborrada')}catch(err){fail()}}});
 document.addEventListener('change',async e=>{const t=e.target;if(t.id!=='gup'||!t.files||!t.files[0])return;
