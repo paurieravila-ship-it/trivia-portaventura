@@ -930,7 +930,14 @@ const eur=c=>(c/100).toLocaleString('ca-ES',{minimumFractionDigits:2,maximumFrac
 function parseEur(v){v=String(v||'').trim().replace(/\s|€/g,'');if(/,\d{1,2}$/.test(v))v=v.replace(/\./g,'').replace(',','.');else v=v.replace(/,/g,'');const n=Number(v);return Number.isFinite(n)&&n>0&&n<100000?Math.round(n*100):0}
 function shares(e){const n=e.among.length,base=Math.floor(e.c/n);let r=e.c-base*n;return e.among.map(p=>base+(r-->0?1:0))}
 function balances(){const b={};for(const p of pIds())b[p]=0;for(const e of exps){b[e.by]=(b[e.by]||0)+e.c;shares(e).forEach((v,i)=>{const p=e.among[i];b[p]=(b[p]||0)-v})}return b}
-function settle(b){const cr=Object.entries(b).filter(([,v])=>v>0).sort((x,y)=>y[1]-x[1]),dbt=Object.entries(b).filter(([,v])=>v<0).sort((x,y)=>x[1]-y[1]);if(!cr.length)return [];const hub=cr[0][0];return [...dbt.map(([p,v])=>[p,hub,-v]),...cr.slice(1).map(([p,v])=>[hub,p,v])]}
+function greedy(P){const cr=P.filter(x=>x[1]>0).map(x=>[x[0],x[1]]).sort((x,y)=>y[1]-x[1]),dbt=P.filter(x=>x[1]<0).map(x=>[x[0],-x[1]]).sort((x,y)=>y[1]-x[1]),t=[];let i=0,j=0;while(i<dbt.length&&j<cr.length){const m=Math.min(dbt[i][1],cr[j][1]);if(m>0)t.push([dbt[i][0],cr[j][0],m]);dbt[i][1]-=m;cr[j][1]-=m;if(!dbt[i][1])i++;if(!cr[j][1])j++}return t}
+function settle(b){const P=Object.entries(b).filter(([,v])=>v);const k=P.length;if(!k)return [];if(k>20)return greedy(P);
+  const N=1<<k,sum=new Int32Array(N),dp=new Uint8Array(N);
+  for(let m=1;m<N;m++){const lo=m&-m;sum[m]=sum[m^lo]+P[31-Math.clz32(lo)][1]}
+  for(let m=1;m<N;m++){let best=0;for(let i=0;i<k;i++)if(m>>i&1){const v=dp[m^(1<<i)];if(v>best)best=v}dp[m]=best+(sum[m]===0?1:0)}
+  const groups=[];let m=N-1,prev=m;
+  while(m){const z=sum[m]===0?1:0;let i=0;for(;i<k;i++)if(m>>i&1&&dp[m^(1<<i)]+z===dp[m])break;m^=1<<i;if(m===0||sum[m]===0){groups.push(prev^m);prev=m}}
+  return groups.flatMap(g=>greedy(P.filter((_,i)=>g>>i&1)))}
 function exQuote(){const el=$('#eq');if(!el)return;const n=$('#es')?$('#es').querySelectorAll('input:checked').length:0,c=parseEur($('#ea')&&$('#ea').value);el.textContent=n?(n+(n===1?' persona':' persones')+(c?' · '+eur(Math.round(c/n))+' cadascú':'')):'Tria entre qui es divideix.'}
 function renderEx(){const es=$('#es');if(!es||!pLoaded)return;
   const ppl=pIds().slice().sort((a,b)=>pname(a).localeCompare(pname(b)));const sig=ppl.map(p=>p+':'+pname(p)).join('|');
@@ -940,7 +947,7 @@ function renderEx(){const es=$('#es');if(!es||!pLoaded)return;
   const b=balances(),list=Object.keys(b).filter(p=>players[p]||b[p]).sort((x,y)=>b[y]-b[x]);const tot=exps.reduce((a,e)=>a+e.c,0);
   let h='<p class="mut" style="margin-top:0">Total gastat: <b>'+eur(tot)+'</b> · '+exps.length+(exps.length===1?' despesa':' despeses')+'</p>';
   h+=list.map(p=>'<div class="bl"><span>'+esc(pname(p))+(p===uid?' (tu)':'')+'</span><b class="'+(b[p]>0?'bpos':b[p]<0?'bneg':'')+'">'+(b[p]>0?'li deuen '+eur(b[p]):b[p]<0?'deu '+eur(-b[p]):'quadrat')+'</b></div>').join('');
-  const t=settle(b),hub=t.length?(b[t[0][0]]<0?t[0][1]:t[0][0]):null;h+='<h3>Per quadrar</h3>'+(hub?'<p class="mut" style="margin-top:0">Cada persona fa un sol pagament. Tothom qui deu paga a <b>'+esc(pname(hub))+'</b>'+(t.some(x=>x[0]===hub)?', i després '+esc(pname(hub))+' torna el que toca als altres que han avançat diners':'')+'.</p>':'')+(t.length?t.map(([f,to,m])=>'<p class="tr"><b>'+esc(pname(f))+'</b> → <b>'+esc(pname(to))+'</b>: '+eur(m)+'</p>').join(''):'<p class="mut">Tothom està quadrat.</p>');
+  const t=settle(b);h+='<h3>Per quadrar</h3>'+(t.length?'<p class="mut" style="margin-top:0">'+t.length+' pagaments, el mínim possible. Ningú paga i cobra alhora.</p>':'')+(t.length?t.map(([f,to,m])=>'<p class="tr"><b>'+esc(pname(f))+'</b> → <b>'+esc(pname(to))+'</b>: '+eur(m)+'</p>').join(''):'<p class="mut">Tothom està quadrat.</p>');
   $('#bal').innerHTML=h;
   $('#exl').innerHTML=exps.length?exps.map(e=>{const d=new Date(e.t||0);return '<div class="card exi"><div><b>'+esc(e.d||'Despesa')+'</b><p class="mut" style="margin:4px 0 0">Ha pagat '+esc(pname(e.by))+' · '+e.among.length+(e.among.length===1?' persona':' persones')+' ('+eur(Math.round(e.c/e.among.length))+' c/u)<br>'+esc(e.among.map(pname).join(', '))+'<br>'+d.toLocaleDateString('ca-ES',{weekday:'short',day:'numeric'})+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+'</p></div><div style="text-align:right"><div class="amt">'+eur(e.c)+'</div>'+((e.cr===uid||e.by===uid||key)?'<button class="del2" data-delx="'+esc(e.id)+'" aria-label="Esborra la despesa '+esc(e.d||'')+'">×</button>':'')+'</div></div>'}).join(''):'<p class="mut">Encara no hi ha cap despesa.</p>'}
 document.addEventListener('input',e=>{if(e.target.id==='ea')exQuote()});
